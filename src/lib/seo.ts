@@ -21,7 +21,7 @@ export const ROUTE_META: Record<RoutePath, { title: string; description: string 
   "/developers": {
     title: "Sarateal API — Developers",
     description:
-      "A read-only REST API for market reference data and live weather-signal forecasts. No API key required.",
+      "An open REST API for market reference data, live weather-signal forecasts and verifying signed record receipts. No API key required.",
   },
   "/terms": {
     title: "Terms of use — Sarateal",
@@ -45,6 +45,33 @@ export const HERO = {
   primaryCta: { label: "I have produce to sell", href: "/app#/app/overview?role=farmer" },
   secondaryCta: { label: "I want to buy produce", href: "/app#/app/overview?role=buyer" },
 };
+
+export const MISSION = {
+  eyebrow: "Our mission",
+  statement: "Make every purchase fair, and farming worth it.",
+  body: "Sarateal turns what farmers and buyers see in their own markets into shared, trustworthy knowledge, so food moves from where it grows to where it is needed and nobody has to sell blind.",
+  principles: [
+    {
+      title: "Open to everyone",
+      body: "Prices, demand and opportunities are free to see. No middleman owns the picture of the market.",
+    },
+    {
+      title: "Your data stays yours",
+      body: "Records live on your own phone. Nothing is stored about you, and you choose what to share.",
+    },
+    {
+      title: "Trust you can check",
+      body: "Records are signed when they are made, so anyone can tell an honest price from a doctored one.",
+    },
+  ],
+};
+
+export const HERO_TILES: Array<{ icon: "box" | "cart" | "tag" | "chat"; title: string; caption: string; href: string }> = [
+  { icon: "box", title: "Sell a harvest", caption: "See which markets need it", href: "/app#/app/enter?kind=supply" },
+  { icon: "cart", title: "Source produce", caption: "Find supply near you", href: "/app#/app/enter?kind=demand" },
+  { icon: "tag", title: "Log a price", caption: "Keep prices fair for all", href: "/app#/app/enter?kind=price" },
+  { icon: "chat", title: "Talk to growers", caption: "Live, private, nothing saved", href: "/app#/app/community" },
+];
 
 export const NAV: Array<{ label: string; href: string; route?: "home" | "app" | "about"; tab?: string }> = [
   { label: "Home", href: "/", route: "home" },
@@ -258,12 +285,16 @@ export const API_ENDPOINTS: Array<{ path: string; description: string }> = [
   { path: "/weather/forecast", description: "Weather risk per coordinate." },
   { path: "/county-weather/forecast", description: "Weather risk per county." },
   { path: "/market-weather/forecast", description: "Weather risk per market." },
+  { path: "/receipts/keys", description: "Public Ed25519 key to verify signed record receipts." },
+  { path: "/receipts/verify", description: "Check a record against its receipt (POST)." },
+  { path: "/live/rooms", description: "Community rooms with people online right now." },
+  { path: "/presence", description: "How many people are using Sarateal right now (anonymous)." },
 ];
 
 export const DEVELOPERS_PAGE = {
   eyebrow: "For developers",
   heading: "Sarateal API",
-  subnote: "A read-only JSON API. No key required.",
+  subnote: "An open JSON API. Reference data, weather and receipt checks need no key.",
 };
 
 export const FOOTER_LINKS: Array<{ heading: string; links: Array<{ label: string; href: string }> }> = [

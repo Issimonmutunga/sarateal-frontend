@@ -11,6 +11,7 @@ import { consumeFocusLocation } from "../../lib/focus";
 import { openAppTab } from "../../lib/hash";
 import type { County, Market } from "../../types/api";
 import { AppIcon } from "../AppIcon";
+import { ProductIcon } from "../ProductIcon";
 
 const OpportunityMap = lazy(() =>
   import("./OpportunityMap").then((module) => ({ default: module.OpportunityMap })),
@@ -58,7 +59,8 @@ function CellDetail({ cell, cells }: { cell: OpportunityCell; cells: Opportunity
       <div className="cell-main">
         <div className="cell-heading">
           <h4>
-            {cell.productName} <span className="cell-unit">({cell.productUnit})</span>
+            <ProductIcon name={cell.productName} size={26} /> {cell.productName}{" "}
+            <span className="cell-unit">({cell.productUnit})</span>
           </h4>
           <p>{cell.county}</p>
         </div>
@@ -421,14 +423,6 @@ export function OpportunityScreen({
 
       <div className="opportunity-layout">
         <div className="opportunity-map-panel">
-          <div className="map-legend" role="group" aria-label="Opportunity legend">
-            <span className="signal-chip is-strong-entry">{SIGNAL_LABELS["strong-entry"]}</span>
-            <span className="signal-chip is-promising">{SIGNAL_LABELS.promising}</span>
-            <span className="signal-chip is-avoid">{SIGNAL_LABELS.avoid}</span>
-            <span className="signal-chip is-insufficient-data">{SIGNAL_LABELS["insufficient-data"]}</span>
-            <span className="map-legend-note">Bigger circle = bigger opportunity</span>
-          </div>
-
           {!loading ? (
             <Suspense
               fallback={
@@ -505,6 +499,7 @@ export function OpportunityScreen({
                         onClick={() => selectLocation(cell.locationName)}
                       >
                         <span className="record-title">
+                          <ProductIcon name={cell.productName} size={22} />
                           {cell.productName} · {cell.locationName}
                         </span>
                         <span className={`score-chip is-${cell.entrySignal}`}>

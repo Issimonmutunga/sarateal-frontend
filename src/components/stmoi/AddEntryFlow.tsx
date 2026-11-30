@@ -301,7 +301,7 @@ export function AddEntryFlow({ products, counties, markets, disabled, initialKin
                     </p>
                   </div>
                   <span
-                    className={`signal-chip is-${best.entrySignal.replace("-", "-")}`}
+                    className={`signal-chip is-${best.entrySignal}`}
                   >
                     {SIGNAL_LABELS[best.entrySignal]}
                   </span>
@@ -400,7 +400,7 @@ export function AddEntryFlow({ products, counties, markets, disabled, initialKin
   return (
     <div className="add-flow">
       {step !== "kind" && (
-        <div className="add-flow-progress" aria-label={`Step ${stepIndex + 1} of 5 — ${currentStepLabel}`}>
+        <div className="add-flow-progress" aria-label={`Step ${stepIndex + 1} of ${STEP_ORDER.length} — ${currentStepLabel}`}>
           <div className="add-flow-track">
             <div
               className="add-flow-fill"

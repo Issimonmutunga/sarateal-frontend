@@ -10,6 +10,8 @@ import {
   DEVELOPERS_PAGE,
   FOOTER_LINKS,
   HERO,
+  HERO_TILES,
+  MISSION,
   ROUTE_META,
   SITE,
   type RoutePath,
@@ -29,33 +31,29 @@ const BRAND_MARKUP = (sizeClass: "is-nav" | "is-footer" | "is-hero") =>
 function headerMarkup(): string {
   return [
     '<header class="site-header">',
-    '<div class="header-inner">',
+    '<div class="site-header-inner">',
     `<a class="brand" href="/" aria-label="Sarateal home page">${BRAND_MARKUP("is-nav")}</a>`,
-    '<nav class="site-nav marketing-nav" aria-label="Main navigation">',
-    '<a href="/about">About</a>',
-    '<a href="/developers">Developers</a>',
+    '<nav class="site-nav" aria-label="Main navigation">',
+    '<a class="site-nav-link" href="/about">About</a>',
+    '<a class="site-nav-link" href="/developers">Developers</a>',
     "</nav>",
-    '<div class="header-actions"><a class="btn btn-primary btn-sm open-app" href="/app">Open the app</a></div>',
+    '<div class="site-header-actions"><a class="btn btn-primary btn-sm" href="/app">Open the app</a></div>',
     "</div>",
     "</header>",
   ].join("\n      ");
 }
 
 function footerMarkup(): string {
-  const cols = FOOTER_LINKS.map(
-    (group) =>
-      `<div class="journey-footer-col"><span class="journey-footer-heading">${esc(group.heading)}</span>${group.links
-        .map((link) => `<a href="${esc(link.href)}">${esc(link.label)}</a>`)
-        .join("")}</div>`,
-  ).join("");
+  const links = FOOTER_LINKS.flatMap((group) => group.links)
+    .filter((link) => link.href !== "/" && link.href !== "/app")
+    .map((link) => `<a href="${esc(link.href)}">${esc(link.label)}</a>`)
+    .join("");
 
   return [
-    '<footer class="site-footer journey-footer">',
-    '<div class="journey-footer-inner">',
-    `<div class="journey-footer-brand"><a href="/" aria-label="Sarateal home page">${BRAND_MARKUP("is-footer")}</a><p>Know where to sell. Know where to buy.</p></div>`,
-    `<nav class="journey-footer-nav" aria-label="Footer navigation">${cols}</nav>`,
-    "</div>",
-    `<div class="journey-footer-legal"><span>© ${new Date().getFullYear()} Sarateal</span><span>Your records stay on your device.</span></div>`,
+    '<footer class="site-footer">',
+    `<a class="brand" href="/" aria-label="Sarateal home page">${BRAND_MARKUP("is-footer")}</a>`,
+    `<nav class="site-footer-links" aria-label="Footer navigation">${links}</nav>`,
+    `<span class="site-footer-note">© ${new Date().getFullYear()} Sarateal · Your records stay on your device.</span>`,
     "</footer>",
   ].join("\n      ");
 }
@@ -98,24 +96,45 @@ function legalJsonLd(doc: LegalDoc): string {
   ]);
 }
 
+function missionMarkup(): string {
+  const principles = MISSION.principles
+    .map(
+      (principle, index) =>
+        `<li><span class="mission-index">${String(index + 1).padStart(2, "0")}</span><strong>${esc(principle.title)}</strong><span>${esc(principle.body)}</span></li>`,
+    )
+    .join("");
+
+  return [
+    '<section class="mission" id="mission">',
+    `<span class="eyebrow">${esc(MISSION.eyebrow)}</span>`,
+    `<h2 class="mission-statement">${esc(MISSION.statement)}</h2>`,
+    `<p class="mission-body">${esc(MISSION.body)}</p>`,
+    `<ol class="mission-principles">${principles}</ol>`,
+    "</section>",
+  ].join("");
+}
+
 function homeMain(): string {
   return [
     '<main class="app-shell home-shell">',
-    '<div class="home-hero-map" aria-hidden="false">',
-    '<div class="home-backdrop is-single">',
-    '<img class="home-backdrop-slide is-front" src="/home/slide-1.avif" alt="" loading="eager" fetchpriority="high" draggable="false" />',
-    "</div>",
-    "</div>",
     '<section class="home-hero" id="hero">',
     '<div class="home-hero-copy">',
+    `<span class="eyebrow">${esc(HERO.eyebrow)}</span>`,
     `<h1>${esc(HERO.headline).replace(/\n/g, "<br />")}</h1>`,
     `<p class="home-hero-text">${esc(HERO.text)}</p>`,
-    '<div class="about-ctas hero-paths">',
+    '<div class="hero-paths">',
     `<a class="btn btn-primary" href="${esc(HERO.primaryCta.href)}">${esc(HERO.primaryCta.label)}</a>`,
     `<a class="btn btn-secondary" href="${esc(HERO.secondaryCta.href)}">${esc(HERO.secondaryCta.label)}</a>`,
     "</div>",
     "</div>",
+    '<div class="hero-tiles">',
+    ...HERO_TILES.map(
+      (tile) =>
+        `<a class="hero-tile" href="${esc(tile.href)}"><span class="hero-tile-text"><strong>${esc(tile.title)}</strong><span>${esc(tile.caption)}</span></span></a>`,
+    ),
+    "</div>",
     "</section>",
+    missionMarkup(),
     "</main>",
   ].join("\n      ");
 }
@@ -235,6 +254,7 @@ function aboutMain(): string {
     `<div class="about-intro">${ABOUT.intro.map((p) => `<p>${esc(p)}</p>`).join("")}</div>`,
     '<div class="about-ctas"><a class="btn btn-primary" href="/app">Open the workspace</a><a class="btn btn-secondary" href="/developers">For developers</a></div>',
     "</section>",
+    missionMarkup(),
     '<section class="about-block">',
     "<h2>What Sarateal produces</h2>",
     '<p class="section-subnote">For every market, product, and time period, three related outputs.</p>',
@@ -307,10 +327,7 @@ function buildPage(opts: {
     '    <meta charset="UTF-8" />',
     '    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />',
     '    <meta name="viewport" content="width=device-width, initial-scale=1.0" />',
-    '    <link rel="preconnect" href="https://fonts.googleapis.com" />',
-    '    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />',
-    '    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..1000;1,9..40,300..1000&display=swap" rel="stylesheet" />',
-    '    <meta name="theme-color" content="#F3EFE4" />',
+    '    <meta name="theme-color" content="#1c2b21" />',
     `    <meta name="description" content="${esc(meta.description)}" />`,
     `    <title>${esc(meta.title)}</title>`,
     `    <link rel="canonical" href="${url}" />`,

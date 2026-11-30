@@ -18,11 +18,12 @@ export type Tab =
   | "exports"
   | "sensitivity"
   | "enter"
+  | "community"
   | "settings";
 
 export type Route = "home" | "app" | "developers" | "about" | "terms" | "privacy";
 
-export type SectionId = "home" | "explore" | "deals" | "records" | "settings" | "add";
+export type SectionId = "home" | "explore" | "deals" | "records" | "community" | "settings" | "add";
 
 export interface SectionTab {
   id: Tab;
@@ -52,7 +53,7 @@ export const SECTIONS: Section[] = [
     id: "explore",
     label: "Opportunities",
     shortLabel: "Explore",
-    icon: "target",
+    icon: "converge",
     title: "Opportunities",
     sub: "Where to sell or buy — based on real records.",
     tabs: [
@@ -66,7 +67,7 @@ export const SECTIONS: Section[] = [
     id: "deals",
     label: "My deals",
     shortLabel: "Deals",
-    icon: "bell",
+    icon: "bag",
     title: "My deals",
     sub: "Good opportunities land here. Track each one from first contact to a closed deal.",
     tabs: [{ id: "matches", label: "Deals" }],
@@ -85,13 +86,22 @@ export const SECTIONS: Section[] = [
     ],
   },
   {
+    id: "community",
+    label: "Community",
+    shortLabel: "Talk",
+    icon: "chat",
+    title: "Community",
+    sub: "Talk with farmers and buyers who are online right now. Nothing is saved.",
+    tabs: [{ id: "community", label: "Live" }],
+  },
+  {
     id: "settings",
     label: "Settings",
     icon: "user",
     title: "Settings",
-    sub: "Your profile and preferences.",
+    sub: "Your account, privacy and preferences.",
     tabs: [
-      { id: "settings", label: "Profile" },
+      { id: "settings", label: "Account & privacy" },
       { id: "sensitivity", label: "Scoring rules (advanced)" },
     ],
   },
@@ -105,7 +115,7 @@ export const SECTIONS: Section[] = [
   },
 ];
 
-export const PRIMARY_SECTIONS: SectionId[] = ["home", "explore", "deals", "records"];
+export const PRIMARY_SECTIONS: SectionId[] = ["home", "explore", "deals", "records", "community"];
 
 export const ALL_TABS: Tab[] = SECTIONS.flatMap((section) => section.tabs.map((tab) => tab.id));
 

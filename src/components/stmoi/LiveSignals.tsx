@@ -251,7 +251,7 @@ export function LiveSignals({ counties, referenceReady, cells }: SignalProps) {
                   placeholder="e.g. Gikomba Market, Nairobi"
                 />
               </label>
-              <button type="submit" className="primary-action" disabled={!geocodeQuery.trim()}>
+              <button type="submit" className="btn btn-primary" disabled={!geocodeQuery.trim()}>
                 Resolve
               </button>
             </form>

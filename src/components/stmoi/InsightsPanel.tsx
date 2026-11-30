@@ -6,6 +6,7 @@ import { medianDealDays, type MatchLifecycleEvent } from "../../engine/matchAnal
 import { useLiveDexie } from "../../hooks/useDexie";
 import { db } from "../../lib/db";
 import { SIGNAL_LABELS } from "../../engine/types";
+import { ProductIcon } from "../ProductIcon";
 
 interface InsightsPanelProps {
   cells: OpportunityCell[];
@@ -140,7 +141,9 @@ export function InsightsPanel({ cells }: InsightsPanelProps) {
               <li key={cell.key}>
                 <span className="insight-rank">{rank}</span>
                 <span className="insight-body">
-                  <strong>{cell.productName}</strong>
+                  <strong>
+                    <ProductIcon name={cell.productName} size={20} /> {cell.productName}
+                  </strong>
                   <span className="muted">
                     {cell.locationName} · {cell.county}
                   </span>

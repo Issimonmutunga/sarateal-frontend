@@ -390,7 +390,7 @@ function BulkEntries({
       <div className="bulk-actions">
         <button
           type="button"
-          className="primary-action"
+          className="btn btn-primary"
           disabled={disabled || busy}
           onClick={() => void submitBatch()}
         >
@@ -598,7 +598,7 @@ export function EntryForms({ products, counties, markets, disabled }: EntryForms
 
         {status !== null && <p className="form-status">{status}</p>}
 
-        <button type="submit" className="primary-action" disabled={disabled}>
+        <button type="submit" className="btn btn-primary" disabled={disabled}>
           Log {requestType} record
         </button>
       </form>

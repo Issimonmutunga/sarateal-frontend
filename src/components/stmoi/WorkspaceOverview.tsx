@@ -1,4 +1,4 @@
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, useCallback } from "react";
 
 import { SIGNAL_LABELS, type OpportunityCell } from "../../engine/types";
 import { useLiveDexie } from "../../hooks/useDexie";
@@ -8,8 +8,11 @@ import { openAppTab } from "../../lib/hash";
 import { openHelp } from "../../lib/journey";
 import type { County, Market } from "../../types/api";
 import { AppIcon } from "../AppIcon";
+import { ProductIcon } from "../ProductIcon";
 
-const MarketMap = lazy(() => import("./MarketMap").then((module) => ({ default: module.MarketMap })));
+const OpportunityMap = lazy(() =>
+  import("./OpportunityMap").then((module) => ({ default: module.OpportunityMap })),
+);
 
 interface WorkspaceOverviewProps {
   cells: OpportunityCell[];
@@ -95,6 +98,13 @@ export function WorkspaceOverview({
   const allDone = doneCount === checklist.length;
   const nextItem = checklist.find((item) => !item.done);
 
+  const openLocation = useCallback((location: string | null) => {
+    if (location) {
+      setFocusLocation(location);
+      openAppTab("opportunity");
+    }
+  }, []);
+
   const openCell = (cell: OpportunityCell) => {
     setFocusLocation(cell.locationName);
     openAppTab("opportunity");
@@ -168,7 +178,10 @@ export function WorkspaceOverview({
 
       <section className="overview-top">
         <div className="section-heading">
-          <h3>Best opportunities right now</h3>
+          <h3 className="heading-with-mark">
+            <AppIcon name="converge" size={28} />
+            Best opportunities right now
+          </h3>
           {top.length > 0 && (
             <a className="text-link" href="#/app/opportunity">
               See all on the map →
@@ -192,6 +205,7 @@ export function WorkspaceOverview({
             {top.map((cell) => (
               <li key={cell.key}>
                 <button type="button" className="plain-opportunity" onClick={() => openCell(cell)}>
+                  <ProductIcon name={cell.productName} size={30} className="plain-opportunity-icon" />
                   <span className="plain-opportunity-main">
                     <strong>{cell.productName}</strong>
                     <span>
@@ -215,15 +229,17 @@ export function WorkspaceOverview({
         )}
       </section>
 
-      <Suspense
-        fallback={
-          <aside className="market-map-panel">
-            <div className="workspace-note is-loading">Loading map…</div>
-          </aside>
-        }
-      >
-        <MarketMap supplies={supplies} demands={demands} prices={prices} counties={counties} markets={markets} />
-      </Suspense>
+      <section className="overview-map" aria-label="Opportunities on the map">
+        <Suspense fallback={<div className="workspace-note is-loading">Loading map…</div>}>
+          <OpportunityMap
+            cells={scored}
+            counties={counties}
+            markets={markets}
+            selectedLocation={null}
+            onSelect={openLocation}
+          />
+        </Suspense>
+      </section>
     </div>
   );
 }

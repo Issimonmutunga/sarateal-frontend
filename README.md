@@ -43,8 +43,11 @@ All observations (supply, demand, price) are stored in the browser in IndexedDB 
 - Entry forms support both single records and **batch import** — one pipe-delimited line per
   record, e.g. `supply|Bungoma|Maize|2000|kg` (`src/components/stmoi/EntryForms.tsx`).
 - The **Opportunity** tab is the map-dominant signature surface: scored market–product locations
-  render on a Leaflet map (soft CARTO basemap, marker size ∝ opportunity, fill colour = entry
-  signal), and clicking a location opens a detail card with the O/C bars, supply–demand–price
+  render on a Leaflet map (darkened OpenStreetMap basemap) as crop pins: the **icon** is the crop
+  (hand-drawn set in `src/lib/productIcons.ts`), **size** is opportunity, **ring colour** is the
+  entry signal and the **ring arc** is confidence (full ring = 100); places closer than ~15 km fan
+  out instead of overlapping, and a map key explains the encoding. The same map appears on Home
+  next to "Best opportunities right now". Clicking a location opens a detail card with the O/C bars, supply–demand–price
   stats, a live-weather note, the per-component breakdown, and the exact evidence gaps blocking
   action (`src/components/stmoi/OpportunityScreen.tsx`, `src/components/stmoi/OpportunityMap.tsx`).
   Full-text and entry-signal filters drive both map and list, and the scored cells can be exported
@@ -88,12 +91,48 @@ All observations (supply, demand, price) are stored in the browser in IndexedDB 
   evidence-coverage counts, and a match-pipeline funnel with deal rate + median time to deal.
 - Matches newer than your last visit to the matches tab show a **"New since last visit"** chip
   (persisted in the `settings` store).
-- The interface follows a **wabi-sabi × Apple** design language — warm paper surfaces, hairline
-  borders, frosted-glass panels, soft layered shadows, and a restrained olive/tan/rust palette —
-  tuned in `src/App.css`. The site is split across three real paths (no router dependency): `/`
-  marketing hero + features, `/app` the working STMOI tool, and `/developers` the API overview
-  linked from the footer (`src/App.tsx` resolves `location.pathname` with a `#/app` hash fallback
+- The interface is minimal and wabi-sabi: muted moss-green background with a faint paper grain,
+  warm rice-paper text, flat hairline-edged surfaces with slightly uneven (hand-thrown) corners,
+  generous spacing, and one unbleached-cream accent for primary actions. Headings use Fraunces
+  (soft axis), body text DM Sans, the wordmark Shantell Sans. **All fonts are self-hosted**
+  (`@fontsource-variable/*`, `public/fonts/`), so no third-party font CDN sees visitors. Inside the app a sidebar
+  and slim top bar (desktop) or a bottom bar (phones) hold navigation. Styles live in
+  `src/styles/`: `base.css` owns every token and shared primitive (buttons, chips, forms, tables,
+  dialogs, maps); `shell.css` the site/app frame and landing hero; `flows.css`, `explore.css`,
+  `records.css`, `pages.css` and `community.css` style their screens using only those tokens.
+  Map colours mirror the tokens in `src/lib/mapTheme.ts`. The site is split across real paths
+  (no router dependency): `/` landing, `/app` the working STMOI tool, `/about`, `/developers`,
+  `/terms`, `/privacy` (`src/App.tsx` resolves `location.pathname` with a `#/app` hash fallback
   for older links).
+
+## Trust & community
+
+Records still live only in IndexedDB. Optional phone sign-in adds two things
+on top, without any server-side storage:
+
+- **Signed receipts** (`src/lib/receipts.ts`): while signed in, each new or
+  corrected record is sent once as canonical JSON to `POST /receipts`. The server
+  checks it against reference data and plausibility bounds and returns an Ed25519
+  receipt, stored in the Dexie `receipts` table. Records show **Verified**,
+  **Edited after signing**, **Not accepted** or **Unverified**; signatures are
+  checked in the browser with WebCrypto (server fallback for older browsers).
+  JSON backups carry the receipts, so whoever imports a shared dataset can see
+  which records are attested and untouched.
+- **Live community** (`src/lib/community.ts`, `src/components/community/`):
+  county, crop and all-Kenya rooms plus private chats, only with people online
+  right now. Nothing is written to IndexedDB; closing the tab clears it. Private
+  messages are end-to-end encrypted (per-session ECDH P-256 key, HKDF, AES-GCM
+  bound to sender and recipient), with a **safety code** both people can compare
+  to rule out interception.
+
+- **People here now** (`src/lib/presence.ts`, `src/components/OnlineNow.tsx`): an anonymous
+  count of open tabs (random per-tab id, pinged at most every ~45 s while visible, kept 90 s in
+  server memory) plus how many are in the community, with a "Say hello" link. Shown on the landing
+  page, in the app sidebar / top bar and on the community screen.
+
+Sign-in lives in `src/lib/session.ts` and `src/components/SignInDialog.tsx`;
+account, community name and "sign my records now" are under
+**Settings → Account & privacy**.
 
 ## Crawlability & AI extraction
 

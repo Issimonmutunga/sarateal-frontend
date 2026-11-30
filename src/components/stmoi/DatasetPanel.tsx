@@ -62,7 +62,7 @@ export function DatasetPanel() {
 
     await db.transaction(
       "rw",
-      [db.supplies, db.demands, db.prices, db.matches, db.locations, db.weatherCache],
+      [db.supplies, db.demands, db.prices, db.matches, db.locations, db.weatherCache, db.receipts],
       async () => {
         await Promise.all([
           db.supplies.clear(),
@@ -71,6 +71,7 @@ export function DatasetPanel() {
           db.matches.clear(),
           db.locations.clear(),
           db.weatherCache.clear(),
+          db.receipts.clear(),
         ]);
       },
     );
@@ -172,7 +173,7 @@ export function DatasetPanel() {
         </button>
         <button
           type="button"
-          className="status-button is-danger"
+          className="status-button"
           disabled={busy !== null}
           onClick={() => importInputRef.current?.click()}
         >

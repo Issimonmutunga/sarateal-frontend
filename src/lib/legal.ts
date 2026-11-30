@@ -26,10 +26,11 @@ export const LEGAL_CONTACT = {
 export const PRIVACY: LegalDoc = {
   path: "/privacy",
   title: "Privacy policy",
-  updated: "18 October 2026",
+  updated: "30 November 2026",
   summary: [
-    "No account, no sign-up, no cookies, no analytics.",
-    "Your records stay in your own browser. We never receive them.",
+    "No sign-up needed, no cookies, no analytics. Phone sign-in is optional.",
+    "Your records stay in your own browser. We don't store them, even when we sign them.",
+    "Community chats are live only: nothing is saved, and private chats are end-to-end encrypted.",
     "A few public services see basic request details (like your IP address) when the app loads maps, weather or place names.",
   ],
   sections: [
@@ -48,18 +49,43 @@ export const PRIVACY: LegalDoc = {
       ],
       list: [
         "The Sarateal API: provides the list of counties, products and markets, and weather forecasts for map coordinates.",
+        "A small anonymous \"I'm here\" signal to the Sarateal API about every 45 seconds while the site is open, so it can show how many people are online. It carries only a random number made up by your browser tab, which is forgotten about 90 seconds after you leave.",
         "OpenStreetMap Nominatim: turns a market or place name into map coordinates. Only the place name is sent.",
         "OpenStreetMap tile servers: provide the map images.",
         "Our hosting provider: serves the website itself.",
       ],
     },
     {
+      heading: "Optional phone sign-in",
+      body: [
+        "You can use Sarateal without signing in. If you choose to sign in, you enter your phone number and we text you a one-time code through our SMS provider (Africa's Talking), which receives your number to deliver it.",
+        "Sarateal does not store your phone number. The server turns it into a scrambled member code that can't be turned back into the number, and keeps a sign-in token on your device for up to 7 days. Signing out removes it.",
+      ],
+    },
+    {
+      heading: "Signed records",
+      body: [
+        "While you're signed in, each supply, demand or price record you add is sent to the Sarateal server once so it can check the record is plausible and sign a receipt for it. The server keeps nothing: it returns the receipt, and both stay on your device.",
+        "A receipt contains a fingerprint of the record, your member code and the time. If you share a backup, whoever opens it can see which records were signed and whether they were changed afterwards.",
+      ],
+    },
+    {
+      heading: "Community chats",
+      body: [
+        "Community rooms and private chats only work between people who are online at the same time. Messages pass through the Sarateal server to whoever is connected and are never written to disk, logged or kept. When you go offline or close the app, they are gone from your device too.",
+        "Other members see your chosen name and a short tag, never your phone number. Phone numbers typed into public rooms are hidden automatically.",
+        "Private chats are end-to-end encrypted in your browser. The server only passes on scrambled text it can't read. Anyone you chat with can still copy what you send, so share only what you're comfortable with.",
+        "If members report someone, the server may mute them in that room for a while. Reports are not kept after the room empties.",
+      ],
+    },
+    {
       heading: "What we don't do",
       body: [],
       list: [
-        "We don't ask for your name, phone number or email.",
+        "We don't require your name, phone number or email. Signing in is optional.",
+        "We don't store your phone number, your records or your messages.",
         "We don't use cookies, advertising or analytics trackers.",
-        "We don't sell or share your data. We don't have it.",
+        "We don't sell or share your data.",
       ],
     },
     {
@@ -87,7 +113,7 @@ export const PRIVACY: LegalDoc = {
 export const TERMS: LegalDoc = {
   path: "/terms",
   title: "Terms of use",
-  updated: "18 October 2026",
+  updated: "30 November 2026",
   summary: [
     "Sarateal is a free tool that helps you see market opportunities. It does not give financial advice.",
     "Scores are estimates based on the records people enter, so check before you buy or sell.",
@@ -99,6 +125,24 @@ export const TERMS: LegalDoc = {
       body: [
         "By using Sarateal you agree to these terms. If you don't agree, please don't use the app.",
         "Sarateal is free and doesn't need an account. You can stop using it at any time.",
+      ],
+    },
+    {
+      heading: "Community conduct",
+      body: [
+        "The community is for farmers, buyers and traders to help each other. When you sign in and join, you agree to:",
+      ],
+      list: [
+        "be honest about what you sell, buy and the prices you report;",
+        "not harass, threaten, scam or impersonate anyone;",
+        "not post spam, adverts unrelated to farming, or illegal content;",
+        "not share other people's personal details without their permission.",
+      ],
+    },
+    {
+      heading: "Signed receipts",
+      body: [
+        "A signed receipt shows that a signed-in member submitted a record that passed basic plausibility checks at a certain time, and that it hasn't changed since. It does not prove the record is true. Always confirm deals directly.",
       ],
     },
     {

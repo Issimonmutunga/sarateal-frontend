@@ -50,7 +50,7 @@ function Slider({
           value={value}
           onChange={(event) => onChange(Number(event.target.value))}
           style={{
-            background: `linear-gradient(to right, var(--accent) ${pct}%, var(--paper-2) ${pct}%)`,
+            background: `linear-gradient(to right, var(--cream) ${pct}%, var(--surface-3) ${pct}%)`,
           }}
         />
       </span>

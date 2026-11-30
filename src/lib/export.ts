@@ -5,6 +5,7 @@ import type {
   MatchRecord,
   MetaRecord,
   PriceRecord,
+  ReceiptRecord,
   SupplyRecord,
 } from "./db";
 import type { OpportunityCell } from "../engine/types";
@@ -27,6 +28,9 @@ export interface DatasetSnapshot {
     matches: MatchRecord[];
   };
   matchEvents?: MatchEventRecord[];
+  // Signed receipts travel with the records so whoever imports the file can
+  // check which records are attested and untouched.
+  receipts?: ReceiptRecord[];
   reference: ReferenceCounts;
 }
 
@@ -57,7 +61,7 @@ const CSV_COLUMN_ORDER = [
 ];
 
 export async function buildDatasetSnapshot(): Promise<DatasetSnapshot> {
-  const [supplies, demands, prices, matches, matchEvents, counties, products, markets, seeded] =
+  const [supplies, demands, prices, matches, matchEvents, counties, products, markets, seeded, receipts] =
     await Promise.all([
       db.supplies.toArray(),
       db.demands.toArray(),
@@ -68,6 +72,7 @@ export async function buildDatasetSnapshot(): Promise<DatasetSnapshot> {
       db.products.count(),
       db.markets.count(),
       db.meta.get("counties"),
+      db.receipts.filter((receipt) => receipt.ok).toArray(),
     ]);
 
   const lastSeeded = seeded as MetaRecord | undefined;
@@ -78,6 +83,7 @@ export async function buildDatasetSnapshot(): Promise<DatasetSnapshot> {
     exportedAt: new Date().toISOString(),
     records: { supplies, demands, prices, matches },
     matchEvents,
+    receipts,
     reference: {
       counties,
       products,
@@ -444,6 +450,30 @@ export function parseDatasetSnapshot(text: string): DatasetSnapshot {
   return parsed as DatasetSnapshot;
 }
 
+export function normalizeReceipts(raw: unknown): ReceiptRecord[] {
+  return asArray<Partial<ReceiptRecord>>(raw)
+    .filter(
+      (item): item is ReceiptRecord =>
+        typeof item === "object" &&
+        item !== null &&
+        item.ok === true &&
+        (item.kind === "supply" || item.kind === "demand" || item.kind === "price") &&
+        typeof item.recordId === "number" &&
+        typeof item.receipt === "string" &&
+        typeof item.signature === "string" &&
+        typeof item.payloadHash === "string",
+    )
+    .map((item) => ({
+      key: `${item.kind}:${item.recordId}`,
+      kind: item.kind,
+      recordId: item.recordId,
+      payloadHash: item.payloadHash,
+      ok: true,
+      receipt: item.receipt,
+      signature: item.signature,
+    }));
+}
+
 export function dedupeMatchesByCellKey(matches: MatchRecord[]): MatchRecord[] {
   return [...new Map(matches.map((match) => [match.cellKey, match])).values()];
 }
@@ -569,9 +599,11 @@ export async function importDatasetSnapshot(snapshot: DatasetSnapshot): Promise<
     eventsByOriginalMatchId.set(event.matchId, bucket);
   }
 
+  const receipts = normalizeReceipts(snapshot.receipts);
+
   await db.transaction(
     "rw",
-    [db.supplies, db.demands, db.prices, db.matches, db.matchEvents],
+    [db.supplies, db.demands, db.prices, db.matches, db.matchEvents, db.receipts],
     async () => {
       await Promise.all([
         db.supplies.clear(),
@@ -579,7 +611,11 @@ export async function importDatasetSnapshot(snapshot: DatasetSnapshot): Promise<
         db.prices.clear(),
         db.matches.clear(),
         db.matchEvents.clear(),
+        db.receipts.clear(),
       ]);
+      // Records keep their ids through bulkPut, so receipts keyed by
+      // kind:id still line up. Forged ones simply fail verification.
+      await db.receipts.bulkPut(receipts);
       const matchKeys = (await db.matches.bulkPut(uniqueMatches)) as unknown as number[];
 
       for (let index = 0; index < uniqueMatches.length; index += 1) {

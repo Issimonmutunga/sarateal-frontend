@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 
 import { ABOUT } from "../lib/seo";
+import { MissionSection } from "./MissionSection";
 
 const Formula = lazy(() => import("./Formula").then((module) => ({ default: module.Formula })));
 
@@ -45,6 +46,8 @@ export function AboutPage() {
           </a>
         </div>
       </section>
+
+      <MissionSection showPresence={false} />
 
       <section className="about-block" data-reveal>
         <h2>What Sarateal produces</h2>

@@ -1,5 +1,13 @@
-import "./App.css";
-import "./journey.css";
+// Self-hosted, open-licence fonts (SIL OFL), bundled with the app.
+import "@fontsource-variable/dm-sans/wght.css";
+import "@fontsource-variable/fraunces/soft.css";
+import "./styles/base.css";
+import "./styles/shell.css";
+import "./styles/flows.css";
+import "./styles/explore.css";
+import "./styles/records.css";
+import "./styles/pages.css";
+import "./styles/community.css";
 
 import { useEffect, useState } from "react";
 
@@ -7,6 +15,7 @@ import { AboutPage } from "./components/AboutPage";
 import { DevelopersPage } from "./components/DevelopersPage";
 import { HeroSection } from "./components/HeroSection";
 import { LegalPage } from "./components/LegalPage";
+import { MissionSection } from "./components/MissionSection";
 import { SiteFooter } from "./components/SiteFooter";
 import { SiteHeader } from "./components/SiteHeader";
 import { STMOIWorkspace } from "./components/stmoi/STMOIWorkspace";
@@ -107,6 +116,7 @@ function App() {
       {route === "home" && (
         <main className="app-shell home-shell">
           <HeroSection />
+          <MissionSection />
         </main>
       )}
 

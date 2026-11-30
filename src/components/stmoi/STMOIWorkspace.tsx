@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from "react";
 
 import { computeOpportunitySurface, suitabilityFromWeatherSignals } from "../../engine";
 import { DEFAULT_SCORING_CONFIG, sanitizeConfig, type ScoringConfig } from "../../engine/config";
@@ -8,7 +8,14 @@ import { useLiveDexie } from "../../hooks/useDexie";
 import { ensureReferenceData, getCachedCounties, getCachedMarkets, getCachedProducts } from "../../lib/cache";
 import { clearScoringConfig, db, getOnboardingDone, getRole, getScoringConfig, saveRole, saveScoringConfig, type UserRole } from "../../lib/db";
 import { getWeatherSignals, resolveLocation } from "../../lib/live";
+import { syncReceipts } from "../../lib/receipts";
+import { checkSession, useSession } from "../../lib/session";
 import type { County, Market, Product } from "../../types/api";
+import { AppIcon } from "../AppIcon";
+
+const CommunityScreen = lazy(() =>
+  import("../community/CommunityScreen").then((module) => ({ default: module.CommunityScreen })),
+);
 import { navigateHash, openAppTab } from "../../lib/hash";
 import { greeting, homeSubtitle, ROLE_EVENT, roleFromHash, sectionFor, tabFromHash, type Tab } from "../../lib/journey";
 import { AddEntryFlow, type Kind } from "./AddEntryFlow";
@@ -120,6 +127,27 @@ export function STMOIWorkspace({ initialTab }: STMOIWorkspaceProps) {
   const { value: supplies = [] } = useLiveDexie(() => db.supplies.toArray(), []);
   const { value: demands = [] } = useLiveDexie(() => db.demands.toArray(), []);
   const { value: prices = [] } = useLiveDexie(() => db.prices.toArray(), []);
+  const { session } = useSession();
+
+  useEffect(() => {
+    void checkSession();
+  }, []);
+
+  // While signed in, new or corrected records are sent once for checking and
+  // signing. Records themselves never leave the device for storage.
+  useEffect(() => {
+    if (!session) {
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      void syncReceipts().catch(() => {
+        // Offline or server asleep: try again on the next change.
+      });
+    }, 800);
+
+    return () => clearTimeout(timer);
+  }, [session, supplies, demands, prices]);
 
   const [cells, setCells] = useState<OpportunityCell[]>([]);
   const [cellsLoading, setCellsLoading] = useState(false);
@@ -277,7 +305,10 @@ export function STMOIWorkspace({ initialTab }: STMOIWorkspaceProps) {
         profileReady && activeTab !== "enter" && (
           <header className="workspace-top">
             <div className="workspace-top-title">
-              <h1>{section.id === "home" ? greeting() : section.title}</h1>
+              <h1 className={section.id === "deals" ? "heading-with-mark" : undefined}>
+                {section.id === "deals" && <AppIcon name="bag" size={44} />}
+                {section.id === "home" ? greeting() : section.title}
+              </h1>
               {section.id === "home" ? (
                 <p className="section-subnote">{homeSubtitle(role)}</p>
               ) : (
@@ -363,6 +394,12 @@ export function STMOIWorkspace({ initialTab }: STMOIWorkspaceProps) {
                 initialKind={enterIntent ?? (role === "buyer" ? "demand" : "supply")}
                 startAtProduct={enterIntent !== null}
               />
+            )}
+
+            {activeTab === "community" && (
+              <Suspense fallback={<p className="workspace-note is-loading">Loading the community…</p>}>
+                <CommunityScreen counties={counties} products={products} />
+              </Suspense>
             )}
 
             {activeTab === "settings" && <SettingsPanel />}

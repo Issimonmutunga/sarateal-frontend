@@ -96,7 +96,8 @@ export function HelpDialog() {
         <p className="help-privacy">
           <AppIcon name="info" size={16} />
           <span>
-            No account needed. Your records stay in this browser unless you export them.{" "}
+            No account needed. Your records stay in this browser unless you export them. Signing in with your phone is
+            optional: it gets your records signed so others can trust them, and opens the live community.{" "}
             <a href="/privacy">Privacy policy</a>
           </span>
         </p>

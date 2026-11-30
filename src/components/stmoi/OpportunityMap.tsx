@@ -1,6 +1,10 @@
+import type React from "react";
 import { useEffect, useMemo, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+
+import { BASEMAP, MAP_COLORS } from "../../lib/mapTheme";
+import { productIconSvg } from "../../lib/productIcons";
 
 import type { OpportunityCell } from "../../engine/types";
 import type { EntrySignal } from "../../engine/types";
@@ -23,12 +27,71 @@ interface LocationBucket {
   bestOpportunity: number;
 }
 
-const SIGNAL_COLOR: Record<EntrySignal, { fill: string; stroke: string }> = {
-  "strong-entry": { fill: "#1e7a4c", stroke: "#165a38" },
-  promising: { fill: "#c98a2c", stroke: "#9c6c1f" },
-  avoid: { fill: "#8a938d", stroke: "#6d756f" },
-  "insufficient-data": { fill: "#b2453b", stroke: "#8c342d" },
-};
+const PIN_MIN = 34;
+const PIN_MAX = 58;
+// Roughly 15 km: closer places would overlap at the country-wide zoom.
+const NEAR_DEGREES = 0.14;
+
+function clamp(value: number | null | undefined): number {
+  return Math.max(0, Math.min(100, value ?? 0));
+}
+
+function esc(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+// The crop shown on the pin: best signal first, then highest opportunity.
+function leadCell(bucket: LocationBucket): OpportunityCell {
+  return [...bucket.cells].sort(
+    (a, b) =>
+      SIGNAL_RANK[a.entrySignal] - SIGNAL_RANK[b.entrySignal] || clamp(b.opportunity) - clamp(a.opportunity),
+  )[0];
+}
+
+// Pin encoding: icon = crop, size = opportunity, ring colour = entry
+// signal, ring arc = confidence (a full ring is 100).
+function pinMarkup(bucket: LocationBucket, lead: OpportunityCell, size: number, selected: boolean, labelled: boolean): string {
+  const confidence = Math.round(clamp(lead.confidence));
+  const iconSize = Math.round(size * 0.48);
+  const extra = bucket.cells.length - 1;
+
+  return [
+    `<div class="om-pin is-${lead.entrySignal}${selected ? " is-selected" : ""}" style="--pin:${size}px">`,
+    '<svg class="om-pin-ring" viewBox="0 0 44 44" aria-hidden="true">',
+    '<circle class="om-pin-track" cx="22" cy="22" r="19.5" pathLength="100"/>',
+    `<circle class="om-pin-arc" cx="22" cy="22" r="19.5" pathLength="100" stroke-dasharray="${confidence} 100"/>`,
+    "</svg>",
+    `<span class="om-pin-face">${productIconSvg(lead.productName, { size: iconSize, wash: false })}</span>`,
+    extra > 0 ? `<span class="om-pin-more">+${extra}</span>` : "",
+    labelled ? `<span class="om-pin-label">${esc(lead.productName)}</span>` : "",
+    "</div>",
+  ].join("");
+}
+
+function tooltipMarkup(bucket: LocationBucket): string {
+  const rows = [...bucket.cells]
+    .sort((a, b) => clamp(b.opportunity) - clamp(a.opportunity))
+    .slice(0, 5)
+    .map(
+      (cell) =>
+        `<span class="om-tip-row">${productIconSvg(cell.productName, { size: 16, wash: false })}` +
+        `<span class="om-tip-name">${esc(cell.productName)}</span>` +
+        `<span class="om-tip-num">${cell.opportunity === null ? "—" : Math.round(cell.opportunity)}</span>` +
+        `<span class="om-tip-num is-conf">${Math.round(clamp(cell.confidence))}</span></span>`,
+    )
+    .join("");
+
+  return (
+    `<strong class="om-tip-place">${esc(bucket.locationName)}</strong>` +
+    '<span class="om-tip-head"><span></span><span></span><span>Opp.</span><span>Conf.</span></span>' +
+    rows
+  );
+}
 
 const SIGNAL_RANK: Record<EntrySignal, number> = {
   "strong-entry": 0,
@@ -123,11 +186,7 @@ export function OpportunityMap({
       scrollWheelZoom: false,
     }).setView([-0.4, 37.4], 6);
 
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 15,
-      attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-    }).addTo(map);
+    L.tileLayer(BASEMAP.url, BASEMAP.options).addTo(map);
 
     map.on("click", () => onSelect(null));
 
@@ -155,60 +214,85 @@ export function OpportunityMap({
       L.circleMarker([market.latitude as number, market.longitude as number], {
         radius: 3,
         weight: 1,
-        color: "rgba(47, 74, 50, 0.4)",
+        color: MAP_COLORS.market.stroke,
         fill: true,
-        fillColor: "rgba(124, 143, 110, 0.35)",
+        fillColor: MAP_COLORS.market.fill,
         fillOpacity: 0.6,
       })
         .bindTooltip(market.name, { direction: "top", offset: [0, -6] })
         .addTo(layer);
     }
 
-    for (const bucket of locations) {
-      const color = SIGNAL_COLOR[bucket.bestSignal];
-      const radius = 5 + (Math.max(0, Math.min(100, bucket.bestOpportunity)) / 100) * 7;
-      const isSelected = bucket.locationName === selectedLocation;
+    // Label only the strongest few (and the selected one) to keep the map calm.
+    const labelled = new Set(
+      [...locations]
+        .sort((a, b) => b.bestOpportunity - a.bestOpportunity)
+        .slice(0, 3)
+        .map((bucket) => bucket.locationName),
+    );
 
-      const marker = L.circleMarker([bucket.latitude, bucket.longitude], {
-        radius: isSelected ? radius + 3 : radius,
-        weight: isSelected ? 3 : 2,
-        color: isSelected ? "#ffffff" : color.stroke,
-        fill: true,
-        fillColor: color.fill,
-        fillOpacity: isSelected ? 0.95 : 0.8,
+    // Places that share (almost) the same coordinates would hide each other:
+    // fan them out around the point instead of stacking them.
+    const groups: LocationBucket[][] = [];
+
+    for (const bucket of locations) {
+      const near = groups.find(
+        (group) =>
+          Math.abs(group[0].latitude - bucket.latitude) < NEAR_DEGREES &&
+          Math.abs(group[0].longitude - bucket.longitude) < NEAR_DEGREES,
+      );
+
+      if (near) {
+        near.push(bucket);
+      } else {
+        groups.push([bucket]);
+      }
+    }
+
+    const offsets = new Map<string, [number, number]>();
+
+    for (const group of groups) {
+      group.forEach((bucket, index) => {
+        if (group.length === 1) {
+          offsets.set(bucket.locationName, [0, 0]);
+          return;
+        }
+
+        const angle = (index / group.length) * Math.PI * 2 - Math.PI / 2;
+        const radius = 18 + group.length * 4;
+
+        offsets.set(bucket.locationName, [Math.cos(angle) * radius, Math.sin(angle) * radius]);
+      });
+    }
+
+    for (const bucket of locations) {
+      const lead = leadCell(bucket);
+      const isSelected = bucket.locationName === selectedLocation;
+      const size = Math.round(PIN_MIN + (clamp(bucket.bestOpportunity) / 100) * (PIN_MAX - PIN_MIN));
+      const [dx, dy] = offsets.get(bucket.locationName) ?? [0, 0];
+      const icon = L.divIcon({
+        className: "om-pin-wrap",
+        html: pinMarkup(bucket, lead, size, isSelected, isSelected || labelled.has(bucket.locationName)),
+        iconSize: [size, size],
+        iconAnchor: [size / 2 - dx, size / 2 - dy],
+      });
+
+      const marker = L.marker([bucket.latitude, bucket.longitude], {
+        icon,
+        keyboard: true,
+        title: `${bucket.locationName}: ${lead.productName}`,
+        zIndexOffset: isSelected ? 1000 : Math.round(bucket.bestOpportunity),
       }).addTo(layer);
 
-      const lines = bucket.cells
-        .slice(0, 5)
-        .map(
-          (cell) =>
-            `${cell.productName} · O ${cell.opportunity === null ? "—" : Math.round(cell.opportunity)} · C ${Math.round(cell.confidence)}`,
-        )
-        .join("<br/>");
-
-      marker.bindTooltip(`<strong>${bucket.locationName}</strong><br/>${lines}`, {
+      marker.bindTooltip(tooltipMarkup(bucket), {
         direction: "top",
-        offset: [0, -8],
+        offset: [dx, dy - size / 2 - 4],
+        className: "om-tooltip",
       });
 
       marker.on("click", () => {
         onSelect(bucket.locationName);
       });
-
-      if (isSelected) {
-        const ringIcon = L.divIcon({
-          className: "om-ring-wrap",
-          html: '<span class="om-ring"></span>',
-          iconSize: [46, 46],
-          iconAnchor: [23, 23],
-        });
-
-        L.marker([bucket.latitude, bucket.longitude], {
-          icon: ringIcon,
-          interactive: false,
-          zIndexOffset: 1000,
-        }).addTo(layer);
-      }
     }
   }, [locations, referenceMarkets, selectedLocation, onSelect]);
 
@@ -244,5 +328,58 @@ export function OpportunityMap({
     }
   }, [locations, referenceMarkets, selectedLocation]);
 
-  return <div className="opportunity-map-canvas" ref={rootRef} />;
+  return (
+    <div className="om-frame">
+      <div className="opportunity-map-canvas" ref={rootRef} />
+      <MapKey />
+    </div>
+  );
+}
+
+// How to read a pin. Samples are drawn with the same markup as real pins.
+function MapKey() {
+  const sample = (signal: EntrySignal, confidence: number, size: number) => (
+    <span className={`om-pin is-${signal} is-sample`} style={{ "--pin": `${size}px` } as React.CSSProperties} aria-hidden="true">
+      <svg className="om-pin-ring" viewBox="0 0 44 44">
+        <circle className="om-pin-track" cx="22" cy="22" r="19.5" pathLength={100} />
+        <circle className="om-pin-arc" cx="22" cy="22" r="19.5" pathLength={100} strokeDasharray={`${confidence} 100`} />
+      </svg>
+      <span className="om-pin-face" dangerouslySetInnerHTML={{ __html: productIconSvg("Maize", { size: Math.round(size * 0.48), wash: false }) }} />
+    </span>
+  );
+
+  return (
+    <aside className="om-key" aria-label="How to read the map">
+      <div className="om-key-item">
+        {sample("promising", 70, 30)}
+        <span>
+          <strong>Icon</strong> the crop
+        </span>
+      </div>
+      <div className="om-key-item">
+        <span className="om-key-sizes" aria-hidden="true">
+          {sample("avoid", 60, 22)}
+          {sample("avoid", 60, 32)}
+        </span>
+        <span>
+          <strong>Size</strong> opportunity
+        </span>
+      </div>
+      <div className="om-key-item">
+        <span className="om-key-sizes" aria-hidden="true">
+          {sample("strong-entry", 25, 28)}
+          {sample("strong-entry", 90, 28)}
+        </span>
+        <span>
+          <strong>Ring</strong> confidence
+        </span>
+      </div>
+      <div className="om-key-item om-key-signals">
+        <span className="om-key-dot is-strong-entry" /> Good
+        <span className="om-key-dot is-promising" /> Promising
+        <span className="om-key-dot is-avoid" /> Weak
+        <span className="om-key-dot is-insufficient-data" /> Thin data
+      </div>
+    </aside>
+  );
 }

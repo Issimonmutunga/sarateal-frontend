@@ -117,6 +117,17 @@ export interface TrashRecord {
   deletedAt: string;
 }
 
+export interface ReceiptRecord {
+  key: string;
+  kind: "supply" | "demand" | "price";
+  recordId: number;
+  payloadHash: string;
+  ok: boolean;
+  receipt?: string;
+  signature?: string;
+  message?: string;
+}
+
 class SaratealDatabase extends Dexie {
   supplies!: Table<SupplyRecord, number>;
   demands!: Table<DemandRecord, number>;
@@ -131,6 +142,7 @@ class SaratealDatabase extends Dexie {
   settings!: Table<SettingRecord, string>;
   matchEvents!: Table<MatchEventRecord, number>;
   trash!: Table<TrashRecord, number>;
+  receipts!: Table<ReceiptRecord, string>;
 
   constructor() {
     super("sarateal");
@@ -170,6 +182,9 @@ class SaratealDatabase extends Dexie {
       });
     this.version(5).stores({
       trash: "++id, kind, deletedAt",
+    });
+    this.version(6).stores({
+      receipts: "key, kind, recordId",
     });
   }
 }
