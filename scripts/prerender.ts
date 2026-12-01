@@ -44,16 +44,26 @@ function headerMarkup(): string {
 }
 
 function footerMarkup(): string {
-  const links = FOOTER_LINKS.flatMap((group) => group.links)
-    .filter((link) => link.href !== "/" && link.href !== "/app")
-    .map((link) => `<a href="${esc(link.href)}">${esc(link.label)}</a>`)
-    .join("");
+  const cols = FOOTER_LINKS.map((group) => {
+    const items = group.links
+      .map((link) => {
+        const attrs = link.external ? ' target="_blank" rel="noopener noreferrer"' : "";
+        const mark = link.external ? ' <span class="footer-external">↗</span>' : "";
+
+        return `<li><a href="${esc(link.href)}"${attrs}>${esc(link.label)}${mark}</a></li>`;
+      })
+      .join("");
+
+    return `<div class="footer-col"><h2 class="footer-heading">${esc(group.heading)}</h2><ul>${items}</ul></div>`;
+  }).join("");
 
   return [
     '<footer class="site-footer">',
-    `<a class="brand" href="/" aria-label="Sarateal home page">${BRAND_MARKUP("is-footer")}</a>`,
-    `<nav class="site-footer-links" aria-label="Footer navigation">${links}</nav>`,
-    `<span class="site-footer-note">© ${new Date().getFullYear()} Sarateal · Your records stay on your device.</span>`,
+    '<div class="footer-top">',
+    `<div class="footer-about"><a class="brand footer-brand" href="/" aria-label="Sarateal home page">${BRAND_MARKUP("is-footer")}</a></div>`,
+    `<nav class="footer-cols" aria-label="Footer navigation">${cols}</nav>`,
+    "</div>",
+    `<div class="footer-base"><span>© ${new Date().getFullYear()} Sarateal · Free for every farmer and buyer</span><span class="footer-privacy">Your records stay on your device.</span></div>`,
     "</footer>",
   ].join("\n      ");
 }

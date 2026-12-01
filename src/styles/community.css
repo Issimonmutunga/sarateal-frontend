@@ -470,7 +470,7 @@
   color: var(--faint);
   font-family: var(--font);
   font-size: 0.82rem;
-  font-weight: 450;
+  font-weight: 600;
   letter-spacing: 0.01em;
   text-transform: none;
 }
@@ -785,7 +785,7 @@
   color: var(--faint);
   font-family: var(--font);
   font-size: 0.82rem;
-  font-weight: 450;
+  font-weight: 600;
   letter-spacing: 0.01em;
   text-transform: none;
 }

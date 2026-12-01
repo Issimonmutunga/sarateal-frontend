@@ -126,7 +126,7 @@
   font-family: var(--display);
   font-size: clamp(1.55rem, 5vw, 2.15rem);
   font-variant-numeric: tabular-nums;
-  font-weight: 450;
+  font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1;
   text-align: center;
@@ -249,7 +249,7 @@
   font-family: var(--display);
   font-size: 2rem;
   font-variant-numeric: tabular-nums;
-  font-weight: 450;
+  font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1;
   text-transform: none;
@@ -297,7 +297,7 @@
   color: var(--ink);
   font-family: var(--display);
   font-size: 1.02rem;
-  font-weight: 450;
+  font-weight: 600;
 }
 
 .advisor-list {
@@ -476,7 +476,7 @@
   font-family: var(--display);
   font-size: 1.7rem;
   font-variant-numeric: tabular-nums;
-  font-weight: 450;
+  font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1;
 }
@@ -818,7 +818,7 @@
   color: var(--faint);
   font-family: var(--font);
   font-size: 0.82rem;
-  font-weight: 450;
+  font-weight: 600;
   letter-spacing: 0.01em;
   text-transform: none;
 }
@@ -1022,7 +1022,7 @@
   font-family: var(--display);
   font-size: 1.05rem;
   font-variant-numeric: tabular-nums;
-  font-weight: 450;
+  font-weight: 600;
 }
 
 .slider-wrap {

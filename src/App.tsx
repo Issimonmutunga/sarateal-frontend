@@ -1,6 +1,3 @@
-// Self-hosted, open-licence fonts (SIL OFL), bundled with the app.
-import "@fontsource-variable/dm-sans/wght.css";
-import "@fontsource-variable/fraunces/soft.css";
 import "./styles/base.css";
 import "./styles/shell.css";
 import "./styles/flows.css";

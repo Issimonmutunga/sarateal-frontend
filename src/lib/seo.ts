@@ -297,20 +297,23 @@ export const DEVELOPERS_PAGE = {
   subnote: "An open JSON API. Reference data, weather and receipt checks need no key.",
 };
 
-export const FOOTER_LINKS: Array<{ heading: string; links: Array<{ label: string; href: string }> }> = [
+export const FOOTER_LINKS: Array<{
+  heading: string;
+  links: Array<{ label: string; href: string; external?: boolean }>;
+}> = [
   {
     heading: "Sarateal",
     links: [
-      { label: "Home page", href: "/" },
       { label: "Open the app", href: "/app" },
-      { label: "About", href: "/about" },
+      { label: "Community", href: "/app#/app/community" },
+      { label: "About the method", href: "/about" },
     ],
   },
   {
-    heading: "Resources",
+    heading: "Developers",
     links: [
-      { label: "Developers & API", href: "/developers" },
-      { label: "Source code", href: "https://github.com/Issimonmutunga/sarateal-frontend" },
+      { label: "API & docs", href: "/developers" },
+      { label: "Source code", href: "https://github.com/Issimonmutunga/sarateal-frontend", external: true },
     ],
   },
   {

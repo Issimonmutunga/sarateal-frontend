@@ -6,19 +6,12 @@
    surfaces with hairline edges, and generous room to breathe.
    One accent (unbleached cream) marks the main action.
 
-   Fonts are self-hosted (bundled from @fontsource, see App.tsx):
-   no third-party font CDN sees our visitors.
+   Type is the device's own UI font, Apple-style: San Francisco on
+   iPhone/Mac, Segoe UI on Windows, Roboto on Android. Nothing is
+   downloaded and no third party sees our visitors.
    Every component stylesheet builds on these tokens; none of
    them hard-codes colours.
    ============================================================ */
-
-@font-face {
-  font-family: "Shantell Sans";
-  font-style: normal;
-  font-weight: 800;
-  font-display: swap;
-  src: url("/fonts/ShantellSans-ExtraBold.woff2") format("woff2");
-}
 
 :root {
   color-scheme: dark;
@@ -75,8 +68,8 @@
   --blur: blur(16px);
 
   /* Type */
-  --font: "DM Sans Variable", "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
-  --display: "Fraunces Variable", "Fraunces", Georgia, "Times New Roman", serif;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
 
   /* Space: room to breathe */
@@ -123,12 +116,11 @@ body {
   background-attachment: fixed;
   color: var(--ink);
   font-family: var(--font);
-  font-size: 15.5px;
-  /* Inherited everywhere; only Fraunces has the SOFT axis, so this
-     rounds the serif wherever --display is used and nothing else. */
-  font-variation-settings: "SOFT" 100;
-  line-height: 1.7;
+  font-size: 16px;
+  letter-spacing: -0.006em;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 /* Paper grain over everything; never intercepts input. */
@@ -143,6 +135,8 @@ body::after {
   mix-blend-mode: overlay;
 }
 
+/* Apple-style hierarchy: semibold headlines with tight tracking that
+   loosens as the size drops; body stays regular. */
 h1,
 h2,
 h3,
@@ -150,26 +144,30 @@ h4 {
   margin: 0;
   color: var(--ink);
   font-family: var(--display);
-  font-weight: 400;
-  letter-spacing: -0.005em;
-  line-height: 1.2;
+  font-weight: 600;
+  line-height: 1.15;
 }
 
 h1 {
   font-size: clamp(1.9rem, 3.2vw, 2.5rem);
-  font-weight: 350;
+  font-weight: 700;
+  letter-spacing: -0.028em;
+  line-height: 1.08;
 }
 
 h2 {
-  font-size: 1.45rem;
+  font-size: 1.5rem;
+  letter-spacing: -0.022em;
 }
 
 h3 {
-  font-size: 1.15rem;
+  font-size: 1.17rem;
+  letter-spacing: -0.016em;
 }
 
 h4 {
   font-size: 1rem;
+  letter-spacing: -0.01em;
 }
 
 p {
@@ -224,17 +222,17 @@ kbd {
 
 /* ---------- Text helpers ---------- */
 
-/* A quiet serif note with a short brush-like rule, not a shouty label. */
+/* Section label: a short, clear semibold note with a brush-like rule. */
 .eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   margin: 0;
   color: var(--mint);
-  font-family: var(--display);
-  font-size: 0.95rem;
-  font-weight: 400;
-  letter-spacing: 0.01em;
+  font-family: var(--font);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
   text-transform: none;
 }
 
@@ -728,26 +726,29 @@ input[type="radio"] {
 
 /* ---------- Brand ---------- */
 
+/* Wordmark: the system font, set tight and bold, Apple-style. */
 .sarateal-logo {
   display: inline-block;
   color: var(--ink);
-  font-family: "Shantell Sans", "Segoe Script", cursive;
-  font-size: 1.6rem;
-  font-weight: 800;
+  font-family: var(--display);
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -0.035em;
   line-height: 1;
   white-space: nowrap;
 }
 
 .sarateal-logo.is-nav {
-  font-size: 1.45rem;
+  font-size: 1.3rem;
 }
 
 .sarateal-logo.is-footer {
-  font-size: 1.2rem;
+  font-size: 1.15rem;
 }
 
 .sarateal-logo.is-hero {
   font-size: clamp(2.6rem, 8vw, 4rem);
+  letter-spacing: -0.045em;
 }
 
 /* ---------- Dialogs ---------- */

@@ -93,9 +93,10 @@ All observations (supply, demand, price) are stored in the browser in IndexedDB 
   (persisted in the `settings` store).
 - The interface is minimal and wabi-sabi: muted moss-green background with a faint paper grain,
   warm rice-paper text, flat hairline-edged surfaces with slightly uneven (hand-thrown) corners,
-  generous spacing, and one unbleached-cream accent for primary actions. Headings use Fraunces
-  (soft axis), body text DM Sans, the wordmark Shantell Sans. **All fonts are self-hosted**
-  (`@fontsource-variable/*`, `public/fonts/`), so no third-party font CDN sees visitors. Inside the app a sidebar
+  generous spacing, and one unbleached-cream accent for primary actions. Type, including the
+  wordmark, is the **device's own UI font**, Apple-style (San Francisco on iPhone/Mac, Segoe UI
+  on Windows, Roboto on Android): semibold, tightly tracked headlines over a regular body. No
+  font files are downloaded and no third-party font service sees visitors. Inside the app a sidebar
   and slim top bar (desktop) or a bottom bar (phones) hold navigation. Styles live in
   `src/styles/`: `base.css` owns every token and shared primitive (buttons, chips, forms, tables,
   dialogs, maps); `shell.css` the site/app frame and landing hero; `flows.css`, `explore.css`,

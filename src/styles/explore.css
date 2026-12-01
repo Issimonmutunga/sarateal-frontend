@@ -273,7 +273,7 @@
   margin-bottom: 6px;
   font-family: var(--display);
   font-size: 0.95rem;
-  font-weight: 400;
+  font-weight: 600;
 }
 
 .om-tip-head,
@@ -615,7 +615,7 @@
 .rank-metric strong {
   color: var(--ink);
   font-family: var(--display);
-  font-weight: 450;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
@@ -648,7 +648,7 @@
   color: var(--ink);
   font-family: var(--display);
   font-size: 1.3rem;
-  font-weight: 450;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
   text-overflow: ellipsis;
@@ -897,7 +897,7 @@
   color: var(--ink);
   font-family: var(--display);
   font-size: 1.05rem;
-  font-weight: 450;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -918,7 +918,7 @@
   overflow: hidden;
   font-family: var(--display);
   font-size: 1rem;
-  font-weight: 450;
+  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -997,7 +997,7 @@
   color: var(--ink);
   font-family: var(--display);
   font-size: 2rem;
-  font-weight: 450;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
 }
@@ -1008,7 +1008,7 @@
   color: var(--muted);
   font-family: var(--font);
   font-size: 0.82rem;
-  font-weight: 450;
+  font-weight: 600;
   letter-spacing: 0.01em;
   text-transform: none;
 }
@@ -1043,7 +1043,7 @@
   color: var(--ink-2);
   font-family: var(--display);
   font-size: 0.85rem;
-  font-weight: 450;
+  font-weight: 600;
 }
 
 .insight-body {
@@ -1073,7 +1073,7 @@
   color: var(--ink);
   font-family: var(--display);
   font-size: 1.1rem;
-  font-weight: 450;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1124,7 +1124,7 @@
 
 .today-card h4 {
   font-size: 1rem;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .today-sub {
@@ -1137,7 +1137,7 @@
   color: var(--ink);
   font-family: var(--display);
   font-size: 2.4rem;
-  font-weight: 450;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
   line-height: 1;
@@ -1186,7 +1186,7 @@
   color: var(--ink);
   font-family: var(--display);
   font-size: 1.6rem;
-  font-weight: 450;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1226,7 +1226,7 @@
 .funnel-count {
   color: var(--ink);
   font-family: var(--display);
-  font-weight: 450;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
@@ -1312,7 +1312,7 @@
   color: var(--ink);
   font-family: var(--display);
   font-size: 1.05rem;
-  font-weight: 450;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
