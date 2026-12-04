@@ -36,6 +36,8 @@ export interface EvidenceConfidenceInput {
   records: EvidenceRecord[];
   count?: number;
   spatialSpread?: number;
+  /** Epoch ms the evidence is aged against. Defaults to the current time. */
+  now?: number;
 }
 
 export function evidenceConfidence(input: EvidenceConfidenceInput): number {
@@ -57,7 +59,7 @@ export function evidenceConfidence(input: EvidenceConfidenceInput): number {
 
   const recencyAverage =
     referenceDates.length > 0
-      ? mean(referenceDates.map((reference) => recencyMultiplier(reference, 30)))
+      ? mean(referenceDates.map((reference) => recencyMultiplier(reference, 30, input.now)))
       : 0.5;
 
   const plausible =

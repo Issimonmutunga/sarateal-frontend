@@ -197,9 +197,6 @@ export function SiteHeader({ route }: SiteHeaderProps) {
             <a className="menu-plain-link" href="/about">
               About Sarateal
             </a>
-            <a className="menu-plain-link" href="/developers">
-              Developers
-            </a>
             <a className="menu-plain-link" href="/terms">
               Terms of use
             </a>
@@ -231,9 +228,6 @@ export function SiteHeader({ route }: SiteHeaderProps) {
               </button>
               <a href="/about" className={`site-nav-link${route === "about" ? " is-active" : ""}`}>
                 About
-              </a>
-              <a href="/developers" className={`site-nav-link${route === "developers" ? " is-active" : ""}`}>
-                Developers
               </a>
             </nav>
             <div className="site-header-actions">
@@ -314,8 +308,8 @@ export function SiteHeader({ route }: SiteHeaderProps) {
           </span>
         </a>
         {sectionLink("deals", "mobile-link", true)}
-        {sectionLink("records", "mobile-link", true)}
         {sectionLink("community", "mobile-link", true)}
+        {sectionLink("records", "mobile-link", true)}
       </nav>
 
       {menuSheet}

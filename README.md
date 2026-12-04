@@ -106,6 +106,87 @@ All observations (supply, demand, price) are stored in the browser in IndexedDB 
   `/terms`, `/privacy` (`src/App.tsx` resolves `location.pathname` with a `#/app` hash fallback
   for older links).
 
+## What makes it different
+
+The landing page says this in plain words (`DIFFERENCE` in `src/lib/seo.ts`,
+`src/components/DifferenceSection.tsx`), next to an illustration of the same
+market scored with thin and with solid evidence:
+
+1. **Two scores, never blended.** Opportunity and confidence are computed and
+   shown separately; a single rating would hide how much evidence is behind it.
+2. **Nothing is made up.** Missing records lower confidence and are listed as
+   evidence gaps; they are never imputed.
+3. **No database of you.** Records live in the browser. The server has no user
+   table and no record store.
+4. **Proof without handing data over.** The server signs a record's fingerprint
+   and forgets it; anyone can verify the receipt.
+5. **Conversations that leave no trace.** Presence-only rooms, hidden numbers,
+   end-to-end encrypted private messages.
+6. **Rules you can read and change.** Published weights and thresholds with a
+   what-if view, open code, open API.
+
+## How-to walk-through and motion
+
+The landing page has a silent, text-only walk-through of the four steps
+(`src/components/HowToSection.tsx`, copy in `HOW_TO` in `src/lib/seo.ts`).
+Six short lines appear word by word, once, and it rests on the last; the matching step lights up
+beside them, and tapping a step or a progress tick jumps to it. It pauses when
+off screen, under the pointer, or with its pause button. Each line has a small picture of the
+matching app screen, drawn in markup. There is no video or audio, and the same steps are in the prerendered HTML.
+
+Everything that moves lives in `src/styles/motion.css`, loaded last and wrapped
+in `prefers-reduced-motion: no-preference`, so asking the device for less
+motion gives a still page with nothing hidden: the walk-through then stays on
+one line until a step is tapped.
+
+## Works offline, installs like an app
+
+- **Service worker** (`scripts/sw.template.js`, written to `dist/sw.js` by the
+  build): after the first visit the app opens with no connection. Pages are
+  fetched network-first (a new release is picked up on the next visit) and fall
+  back to the cached copy when the network fails or takes longer than 4 s;
+  content-hashed files under `/assets/` are served cache-first. Only the site's
+  own files are handled: API calls, map tiles, geocoding and the live socket
+  are never intercepted or cached. It is registered in production builds only
+  (`src/lib/offline.ts`).
+- **Install manifest** (`public/manifest.webmanifest`, icons in
+  `public/icons/`): "Add to Home screen" opens straight into `/app`.
+- **Instant start.** Reference data (counties, products, markets) is written
+  from the copy bundled with the app first and refreshed from the API in the
+  background (`src/lib/cache.ts`), so the workspace never waits for a sleeping
+  API host.
+- **Offline notice** (`src/components/OfflineNotice.tsx`) says what still
+  works and what comes back on reconnect.
+
+## Production readiness
+
+- **Resilient API client** (`src/lib/api.ts`): every request has a timeout
+  (20 s by default, 70 s for things a person is waiting on such as sign-in, to
+  cover a cold start). Optional background signals such as weather fail fast
+  for 30 s after the server was unreachable instead of stalling scoring.
+- **Deterministic scoring.** Record recency is measured against an injectable
+  clock (`EngineInput.now`), so the same records and the same moment always
+  give the same score, and the tests no longer depend on today's date. A date
+  up to two days ahead of the clock (a date-only value read in another
+  timezone, a phone set slightly fast) counts as fresh instead of invalid.
+- **Error boundary** (`src/components/ErrorBoundary.tsx`): a crash in one
+  screen shows a calm message and a reload button, and recognises the
+  "new version was deployed while this tab was open" case.
+- **Real 404s.** Unknown addresses render a not-found page; on Vercel they are
+  served `404.html` with a 404 status (there is no catch-all rewrite).
+- **Code splitting.** The workspace, About, Developers and legal pages are
+  separate chunks; the landing page ships about a quarter less JavaScript.
+- **Security headers** (`vercel.json`): a strict Content-Security-Policy
+  (scripts from this origin only), HSTS, `nosniff`, frame denial, a
+  referrer policy and a permissions policy. `npm run preview` serves the build
+  with the same headers, so a CSP mistake shows up locally. **If you change
+  `VITE_API_BASE_URL`, update `connect-src` in `vercel.json` too** —
+  `scripts/deploy.test.ts` fails if they drift apart.
+- **Accessibility.** Skip-to-content link, labelled landmarks, reduced-motion
+  support.
+- **CI** (`.github/workflows/ci.yml`): lint, tests, production build and a
+  check that every page and the service worker were emitted.
+
 ## Trust & community
 
 Records still live only in IndexedDB. Optional phone sign-in adds two things
@@ -139,9 +220,10 @@ account, community name and "sign my records now" are under
 
 - **Prerendered static content**: the production build runs `scripts/prerender.ts` after
   `vite build`, baking the core text of each page into the initial HTML — `dist/index.html`
-  (home), `dist/app.html`, and `dist/developers.html` — so a raw-HTML crawler sees the full page
-  in the first response even if interactive widgets are still client-rendered. `vercel.json`
-  rewrites `/app` and `/developers` to those files. All copy comes from one source of truth,
+  (home), `dist/app.html`, `dist/about.html`, `dist/developers.html`, `dist/terms.html` and
+  `dist/privacy.html` — so a raw-HTML crawler sees the full page in the first response even if
+  interactive widgets are still client-rendered. Vercel's `cleanUrls` serves `/app` from
+  `app.html` and so on; anything else gets `404.html`. All copy comes from one source of truth,
   `src/lib/seo.ts`, shared with the React components (hero, features, workspace intro, API
   endpoints) so the static shell and the live app cannot drift.
 - **Robots**: `dist/robots.txt` allows all crawlers explicitly, including ClaudeBot, GPTBot,
@@ -199,7 +281,8 @@ ranking, county aggregation, pipeline funnel, coverage, unit-conflict detection)
 tests** (v2 snapshot parsing, import summaries, match dedupe, event normalization, trash cap):
 
 ```text
-npm run test:engine   # node:test + tsx, no browser needed
+npm test              # node:test + tsx, no browser needed
+npm run check         # lint + tests + production build, as CI does
 ```
 
 ## Build
@@ -229,3 +312,14 @@ Vite
 CSS
 Dexie.js (IndexedDB)
 ```
+## People online on the map
+
+The maps on Home and Opportunities can show roughly where people who are online are. It is off until a person turns it on.
+
+- **On the device** (`src/lib/cells.ts`, `src/lib/whereabouts.ts`): the position is looked up once, with low accuracy, and snapped to a square of the standard web-map tile grid (about 5 km wide, or about 80 km for "my wider region"). Only the square's name (a quadkey) is kept and sent with the normal presence ping. Coordinates are never stored or sent. A new fix only changes the square when it lands clearly outside the old one, so edge wobble does not leak.
+- **On the server** (`app/services/presence.py` in the API repo): squares are held in memory for 90 seconds. A square with fewer than five people is merged, a whole family of four at a time, into its parent until it has five; at the coarsest level a quiet square is published as "a few" with no number. Everyone gets the same 30-second snapshot.
+- **On the map** (`OpportunityMap.tsx`): each square gets a faint outline and one dot per person. Dot positions come from the square's name (a hash-seeded low-discrepancy pattern), not from where anyone is, so they are the same for everyone and carry no more than the count. Zoomed out, squares are grouped until each is about 64 px wide. The map cannot zoom in past the size of the squares.
+
+This is a combination of known techniques (spatial cloaking with a minimum-count floor, on-device grid snapping, dot-density mapping), not a new one. Known limits: it does not stop someone running many fake clients to fill a square, the server still sees the IP address and the square of each ping, and counts watched over time can reveal arrivals and departures in a quiet square.
+
+The `Permissions-Policy` header in `vercel.json` allows `geolocation=(self)` for this and nothing else.

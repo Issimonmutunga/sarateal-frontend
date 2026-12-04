@@ -170,6 +170,7 @@ test("surfaceCsv round-trips real engine cells with match status", async () => {
     products: PRODUCTS,
     markets: MARKETS,
     counties: COUNTIES,
+    now: Date.parse(NOW),
   });
 
   assert.equal(cells.length, 1);

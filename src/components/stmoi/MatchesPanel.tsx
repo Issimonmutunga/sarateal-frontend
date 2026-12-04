@@ -419,13 +419,13 @@ export function MatchesPanel() {
     <div className="matches-panel">
       <div className="surface-header">
         <p className="section-subnote">
-          Strong signals land here automatically. Track each: open → contacted → deal → closed.
+          Good opportunities are added here automatically. Follow each one: new → contacted → agreed → completed.
         </p>
         <span className="surface-count">
           {visibleMatches.length} shown
           {activeMatches.length !== visibleMatches.length
             ? ` of ${activeMatches.length} active`
-            : ` active mat${activeMatches.length === 1 ? "ch" : "ches"}`}
+            : ` active deal${activeMatches.length === 1 ? "" : "s"}`}
           {dismissedCount > 0 ? ` · ${dismissedCount} dismissed` : ""}
         </span>
       </div>
@@ -450,7 +450,7 @@ export function MatchesPanel() {
           </span>
         ))}
         <span>
-          avg opportunity <strong>{averageOpportunity.toFixed(0)}</strong>
+          average score <strong>{averageOpportunity.toFixed(0)}</strong>
         </span>
         {followUpCount > 0 && (
           <span className="follow-up-count">
@@ -513,13 +513,13 @@ export function MatchesPanel() {
         <div className="empty-state">
           <h3>
             {activeMatches.length > 0
-              ? `No matches in this filter.`
-              : "No active matches yet."}
+              ? `No deals in this filter.`
+              : "No deals yet."}
           </h3>
           <p>
             {activeMatches.length > 0
               ? "Try a different filter."
-              : "Score a cell with 3+ real records until its signal is strong or promising."}
+              : "Add at least three records for a product in one place. When it scores well, it shows up here."}
           </p>
         </div>
       )}

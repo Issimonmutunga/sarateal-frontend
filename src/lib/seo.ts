@@ -38,9 +38,19 @@ export const ROUTE_META: Record<RoutePath, { title: string; description: string 
   },
 };
 
+export const NOT_FOUND = {
+  title: "Page not found — Sarateal",
+  description: "This page does not exist on Sarateal.",
+  eyebrow: "Page not found",
+  heading: "There is nothing at this address.",
+  body: "The link may be old or mistyped. Your records are stored on this device and are not affected.",
+  homeLabel: "Go to the home page",
+  appLabel: "Open the app",
+};
+
 export const HERO = {
   eyebrow: "Market intelligence",
-  headline: "Know where to sell.\nKnow where to buy.",
+  headline: "Producers in control",
   text: "Sarateal shows farmers which markets need their produce, and shows buyers where to find it. Free, and no sign-up.",
   primaryCta: { label: "I have produce to sell", href: "/app#/app/overview?role=farmer" },
   secondaryCta: { label: "I want to buy produce", href: "/app#/app/overview?role=buyer" },
@@ -65,6 +75,115 @@ export const MISSION = {
     },
   ],
 };
+
+// The narration is one recording; each cue says where a sentence starts and
+// ends in it (seconds), so the captions and the highlighted step follow the
+// voice. `step` is the index into `steps` the sentence belongs to.
+export const HOW_TO = {
+  eyebrow: "How to use it",
+  heading: "Four steps. Under half a minute to learn.",
+  body: "The walk-through below plays once, in words. Tap any step to jump to it.",
+  watchLabel: "See how it works",
+  /** Seconds each line stays on screen. */
+  slideSeconds: 4.6,
+  steps: [
+    {
+      title: "Say who you are",
+      body: "Open the app and choose whether you sell or buy. There is no sign-up.",
+      href: "/app",
+    },
+    {
+      title: "Add a record",
+      body: "Enter what you have, what you need, or a price you saw at the market.",
+      href: "/app#/app/enter",
+    },
+    {
+      title: "Read the two scores",
+      body: "Every market is scored twice: how good it looks, and how sure Sarateal is.",
+      href: "/app#/app/opportunity",
+    },
+    {
+      title: "Act and keep track",
+      body: "Pick a good opportunity, make the call, and track the deal to the end.",
+      href: "/app#/app/matches",
+    },
+  ],
+  slides: [
+    { step: null, text: "Sarateal shows you where to sell, and where to buy." },
+    { step: 0, text: "First, open the app and say whether you sell or buy. There is no sign-up." },
+    { step: 1, text: "Next, add what you have, what you need, or a price you saw at the market." },
+    { step: 2, text: "Sarateal then scores every market twice: how good it looks, and how sure it is." },
+    { step: 3, text: "Pick a good opportunity, make the call, and track the deal." },
+    { step: null, text: "Your records stay on your phone, and the app works offline." },
+  ] as Array<{ step: number | null; text: string }>,
+  cta: { label: "Open the app", href: "/app" },
+};
+
+export const DIFFERENCE = {
+  eyebrow: "What makes it different",
+  heading: "It tells you how sure it is.",
+  body: "Most market tools hand you one number and ask you to trust it. Sarateal is built the other way round: it shows what it knows, what it doesn't, and lets you check the rest yourself.",
+  usualLabel: "Usually",
+  hereLabel: "On Sarateal",
+  points: [
+    {
+      title: "Two scores, never blended",
+      usual: "One rating, so a guess from two records looks the same as a fact from fifty.",
+      here: "Every market gets an opportunity score and a separate confidence score. You see how good it looks and how much evidence is behind that.",
+    },
+    {
+      title: "Nothing is made up",
+      usual: "Gaps are quietly filled with averages and estimates.",
+      here: "A missing record stays missing. It lowers confidence, and the app lists exactly which records would settle the question.",
+    },
+    {
+      title: "No database of you",
+      usual: "Your prices and harvests sit on a company's server.",
+      here: "Records are kept in your own browser. The server has no user table and no record store, so there is nothing to sell, leak or lose.",
+    },
+    {
+      title: "Proof without handing data over",
+      usual: "To be trusted, you give your data to whoever runs the platform.",
+      here: "The server checks a record, signs its fingerprint and forgets it. Anyone can verify the receipt, and an edited record stops matching.",
+    },
+    {
+      title: "Conversations that leave no trace",
+      usual: "Chats are stored, searchable and tied to your phone number.",
+      here: "Rooms only connect people online at the same moment. Nothing is saved, numbers are hidden, and private messages are end-to-end encrypted.",
+    },
+    {
+      title: "Rules you can read and change",
+      usual: "The ranking is a secret formula.",
+      here: "The weights and thresholds are published, and you can move them to see how the picture changes. The code and the API are open.",
+    },
+  ],
+  example: {
+    caption: "An illustration, not live data",
+    heading: "Same market, same promise. Different amounts of proof.",
+    opportunityLabel: "Opportunity",
+    confidenceLabel: "Confidence",
+    cards: [
+      {
+        evidence: "3 records from 1 person",
+        opportunity: 82,
+        confidence: 18,
+        signal: "Promising — check first",
+        tone: "promising",
+        advice: "Looks attractive, but call ahead before you load the lorry.",
+      },
+      {
+        evidence: "15 records from 6 people",
+        opportunity: 82,
+        confidence: 71,
+        signal: "Good opportunity",
+        tone: "strong",
+        advice: "Looks attractive and the evidence agrees. Worth acting on.",
+      },
+    ],
+    footnote: "A single blended score would rate these two the same.",
+  },
+  cta: { label: "Read the method", href: "/about" },
+} as const;
 
 export const HERO_TILES: Array<{ icon: "box" | "cart" | "tag" | "chat"; title: string; caption: string; href: string }> = [
   { icon: "box", title: "Sell a harvest", caption: "See which markets need it", href: "/app#/app/enter?kind=supply" },
@@ -306,13 +425,13 @@ export const FOOTER_LINKS: Array<{
     links: [
       { label: "Open the app", href: "/app" },
       { label: "Community", href: "/app#/app/community" },
+      { label: "What makes it different", href: "/#different" },
       { label: "About the method", href: "/about" },
     ],
   },
   {
     heading: "Developers",
     links: [
-      { label: "API & docs", href: "/developers" },
       { label: "Source code", href: "https://github.com/Issimonmutunga/sarateal-frontend", external: true },
     ],
   },

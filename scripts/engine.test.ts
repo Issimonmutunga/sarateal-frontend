@@ -11,6 +11,7 @@ import {
   type ProviderLocation,
 } from "../src/engine/components";
 import { evidenceConfidence } from "../src/engine/confidence";
+import { recencyMultiplier } from "../src/engine/math";
 import { computeOpportunitySurface, suitabilityFromWeatherSignals } from "../src/engine/index";
 import { COMPONENT_WEIGHTS, entrySignalFor } from "../src/engine/types";
 import type { DemandRecord, PriceRecord, SupplyRecord } from "../src/lib/db";
@@ -300,6 +301,7 @@ test("integration: demand-only cell has high opportunity but thin confidence", a
     products: PRODUCTS,
     markets: MARKETS,
     counties: COUNTIES,
+    now: Date.parse(NOW),
   });
 
   assert.equal(cells.length, 1);
@@ -340,6 +342,7 @@ test("integration: abundant diverse evidence moves a match to strong entry", asy
     products: PRODUCTS,
     markets: MARKETS,
     counties: COUNTIES,
+    now: Date.parse(NOW),
   });
 
   assert.equal(cells.length, 1);
@@ -358,7 +361,27 @@ test("integration: with no real records the cell stays silently low", async () =
     products: PRODUCTS,
     markets: MARKETS,
     counties: COUNTIES,
+    now: Date.parse(NOW),
   });
 
   assert.equal(cells.length, 0, "no cells are fabricated from empty data");
+});
+test("recency is measured against the supplied clock, not the wall clock", () => {
+  const now = Date.parse(NOW);
+  const records = [demand(), demand({ contributor: "D" }), demand({ contributor: "E" })];
+
+  const atNow = evidenceConfidence({ records, now });
+  const aYearLater = evidenceConfidence({ records, now: now + 365 * 86_400_000 });
+
+  assert.ok(atNow > 0.05, `same-day records carry confidence, got ${atNow}`);
+  assert.ok(aYearLater < 0.001, `the same records fade a year on, got ${aYearLater}`);
+  assert.equal(evidenceConfidence({ records, now }), atNow, "same clock, same score");
+});
+
+test("a date slightly ahead of the clock counts as fresh, far-future dates do not", () => {
+  const now = Date.parse("2026-09-04T22:30:00.000Z"); // 01:30 on 5 Sept in Nairobi
+
+  assert.equal(recencyMultiplier("2026-09-05", 30, now), 1, "today's local date is not 'in the future'");
+  assert.equal(recencyMultiplier("2026-10-05", 30, now), 0, "a date a month ahead is rejected");
+  assert.ok(recencyMultiplier("2026-08-05", 30, now) < 0.4, "a month-old record has decayed");
 });

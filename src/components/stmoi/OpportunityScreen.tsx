@@ -52,7 +52,7 @@ function CellDetail({ cell, cells }: { cell: OpportunityCell; cells: Opportunity
   const why =
     gap > 0
       ? `${fmt(gap)} ${cell.productUnit} of unmet demand here — buyers want more than current supply.`
-      : `Logged supply currently covers demand in this cell.`;
+      : `There is enough on offer here to meet demand.`;
 
   return (
     <article className="cell-card detail-cell">
@@ -182,7 +182,7 @@ function CellDetail({ cell, cells }: { cell: OpportunityCell; cells: Opportunity
       </details>
 
       <details className="proximity-details">
-        <summary>Proximity analysis · reach, dispatch &amp; coverage</summary>
+        <summary>Distance · who is nearby and how far</summary>
         {proximity === null ? (
           <p className="proximity-note">
             Location coordinates unresolved — proximity analysis needs them.
@@ -358,7 +358,7 @@ export function OpportunityScreen({
       <div className="opportunity-screen-top">
         <div className="surface-meta">
           <span className="surface-count">
-            {scoredCount} of {cells.length} product–place pairs scored. Tap a circle on the map for
+            {scoredCount} of {cells.length} products and places have a score. Tap a circle on the map for
             details.
           </span>
           {cells.length > 0 && (
@@ -449,8 +449,8 @@ export function OpportunityScreen({
             <div className="empty-state is-map-overlay">
               <h3>Not enough market data yet.</h3>
               <p>
-                Log real records and scored locations appear here — currently {recordCounts.supply}{" "}
-                supply, {recordCounts.demand} demand, {recordCounts.price} price.
+                Add records and places with a score appear here. So far: {recordCounts.supply} for sale,{" "}
+                {recordCounts.demand} wanted, {recordCounts.price} prices.
               </p>
             </div>
           )}
@@ -483,8 +483,8 @@ export function OpportunityScreen({
                 <div className="empty-state">
                   <h3>Nothing to list yet.</h3>
                   <p>
-                    The top opportunities will appear here once at least three real records exist in
-                    a market–product cell. Reference data {referenceReady ? "is loaded" : "is loading"}.
+                    The best opportunities appear here once a product in one place has at least three
+                    records. {referenceReady ? "" : "Market lists are still loading."}
                   </p>
                 </div>
               )}
@@ -542,8 +542,8 @@ export function OpportunityScreen({
 
               {selectedCells.length === 0 && !loading && (
                 <div className="empty-state">
-                  <h3>No scored cells at this location.</h3>
-                  <p>Add real records for this market to start scoring.</p>
+                  <h3>Nothing has a score here yet.</h3>
+                  <p>Add records for this market to get a score.</p>
                 </div>
               )}
             </div>

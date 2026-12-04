@@ -114,7 +114,6 @@ export function WorkspaceOverview({
     <div className="workspace-panel overview-panel">
       <section className="next-action-card">
         <div>
-          <p className="eyebrow">Start here</p>
           <h2>{next.title}</h2>
           <p>{next.body}</p>
         </div>
@@ -155,6 +154,24 @@ export function WorkspaceOverview({
           </ol>
         </section>
       )}
+
+      <section className="overview-map" aria-labelledby="overview-map-title">
+        <div className="section-heading">
+          <h3 id="overview-map-title">Markets and people online</h3>
+          <a className="text-link" href="#/app/opportunity">
+            Open the full map →
+          </a>
+        </div>
+        <Suspense fallback={<div className="workspace-note is-loading">Loading map…</div>}>
+          <OpportunityMap
+            cells={scored}
+            counties={counties}
+            markets={markets}
+            selectedLocation={null}
+            onSelect={openLocation}
+          />
+        </Suspense>
+      </section>
 
       <div className="overview-stat-grid plain-stats">
         <a className="plain-stat" href="#/app/opportunity">
@@ -229,17 +246,6 @@ export function WorkspaceOverview({
         )}
       </section>
 
-      <section className="overview-map" aria-label="Opportunities on the map">
-        <Suspense fallback={<div className="workspace-note is-loading">Loading map…</div>}>
-          <OpportunityMap
-            cells={scored}
-            counties={counties}
-            markets={markets}
-            selectedLocation={null}
-            onSelect={openLocation}
-          />
-        </Suspense>
-      </section>
     </div>
   );
 }

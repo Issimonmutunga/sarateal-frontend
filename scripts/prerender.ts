@@ -1,4 +1,5 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import katex from "katex";
@@ -8,10 +9,13 @@ import {
   API_ENDPOINTS,
   APP_WORKSPACE,
   DEVELOPERS_PAGE,
+  DIFFERENCE,
   FOOTER_LINKS,
   HERO,
   HERO_TILES,
+  HOW_TO,
   MISSION,
+  NOT_FOUND,
   ROUTE_META,
   SITE,
   type RoutePath,
@@ -35,7 +39,6 @@ function headerMarkup(): string {
     `<a class="brand" href="/" aria-label="Sarateal home page">${BRAND_MARKUP("is-nav")}</a>`,
     '<nav class="site-nav" aria-label="Main navigation">',
     '<a class="site-nav-link" href="/about">About</a>',
-    '<a class="site-nav-link" href="/developers">Developers</a>',
     "</nav>",
     '<div class="site-header-actions"><a class="btn btn-primary btn-sm" href="/app">Open the app</a></div>',
     "</div>",
@@ -116,10 +119,51 @@ function missionMarkup(): string {
 
   return [
     '<section class="mission" id="mission">',
-    `<span class="eyebrow">${esc(MISSION.eyebrow)}</span>`,
     `<h2 class="mission-statement">${esc(MISSION.statement)}</h2>`,
     `<p class="mission-body">${esc(MISSION.body)}</p>`,
     `<ol class="mission-principles">${principles}</ol>`,
+    "</section>",
+  ].join("");
+}
+
+function howToMarkup(): string {
+  const steps = HOW_TO.steps
+    .map(
+      (step, index) =>
+        `<li class="howto-step"><span class="howto-step-number">${index + 1}</span><span class="howto-step-text"><strong>${esc(step.title)}</strong><span>${esc(step.body)}</span></span></li>`,
+    )
+    .join("");
+
+  return [
+    '<section class="howto" id="how">',
+    `<h2 class="mission-statement">${esc(HOW_TO.heading)}</h2>`,
+    `<p class="mission-body">${esc(HOW_TO.body)}</p>`,
+    `<ol class="howto-steps">${steps}</ol>`,
+    "</section>",
+  ].join("");
+}
+
+function differenceMarkup(): string {
+  const points = DIFFERENCE.points
+    .map(
+      (point, index) =>
+        `<li class="difference-row"><span class="mission-index">${String(index + 1).padStart(2, "0")}</span><h3>${esc(point.title)}</h3><p class="difference-usual"><span class="difference-tag">${esc(DIFFERENCE.usualLabel)}</span>${esc(point.usual)}</p><p class="difference-here"><span class="difference-tag">${esc(DIFFERENCE.hereLabel)}</span>${esc(point.here)}</p></li>`,
+    )
+    .join("");
+  const cards = DIFFERENCE.example.cards
+    .map(
+      (card) =>
+        `<li class="difference-card is-${card.tone}"><span class="difference-card-evidence">${esc(card.evidence)}</span><span>${esc(DIFFERENCE.example.opportunityLabel)}: ${card.opportunity}</span><span>${esc(DIFFERENCE.example.confidenceLabel)}: ${card.confidence}</span><strong>${esc(card.signal)}</strong><span>${esc(card.advice)}</span></li>`,
+    )
+    .join("");
+
+  return [
+    '<section class="difference" id="different">',
+    `<h2 class="mission-statement">${esc(DIFFERENCE.heading)}</h2>`,
+    `<p class="mission-body">${esc(DIFFERENCE.body)}</p>`,
+    `<figure class="difference-example"><figcaption><span>${esc(DIFFERENCE.example.caption)}</span><strong>${esc(DIFFERENCE.example.heading)}</strong></figcaption><ul class="difference-cards">${cards}</ul><p class="difference-footnote">${esc(DIFFERENCE.example.footnote)}</p></figure>`,
+    `<ol class="difference-list">${points}</ol>`,
+    `<a class="btn btn-secondary" href="${esc(DIFFERENCE.cta.href)}">${esc(DIFFERENCE.cta.label)}</a>`,
     "</section>",
   ].join("");
 }
@@ -129,7 +173,6 @@ function homeMain(): string {
     '<main class="app-shell home-shell">',
     '<section class="home-hero" id="hero">',
     '<div class="home-hero-copy">',
-    `<span class="eyebrow">${esc(HERO.eyebrow)}</span>`,
     `<h1>${esc(HERO.headline).replace(/\n/g, "<br />")}</h1>`,
     `<p class="home-hero-text">${esc(HERO.text)}</p>`,
     '<div class="hero-paths">',
@@ -144,6 +187,8 @@ function homeMain(): string {
     ),
     "</div>",
     "</section>",
+    howToMarkup(),
+    differenceMarkup(),
     missionMarkup(),
     "</main>",
   ].join("\n      ");
@@ -257,12 +302,11 @@ function aboutMain(): string {
     '<main class="app-shell">',
     '<div class="about-page">',
     '<section class="about-hero">',
-    '<span class="eyebrow">About Sarateal</span>',
     `<h1>${esc(ABOUT.title)}</h1>`,
     `<p class="about-subheading">${esc(ABOUT.subheading)}</p>`,
     `<blockquote class="about-question">“${esc(ABOUT.question)}”</blockquote>`,
     `<div class="about-intro">${ABOUT.intro.map((p) => `<p>${esc(p)}</p>`).join("")}</div>`,
-    '<div class="about-ctas"><a class="btn btn-primary" href="/app">Open the workspace</a><a class="btn btn-secondary" href="/developers">For developers</a></div>',
+    '<div class="about-ctas"><a class="btn btn-primary" href="/app">Open the workspace</a></div>',
     "</section>",
     missionMarkup(),
     '<section class="about-block">',
@@ -322,13 +366,29 @@ function aboutMain(): string {
   ].join("\n      ");
 }
 
+function notFoundMain(): string {
+  return [
+    '<main class="app-shell">',
+    '<section class="status-page">',
+    `<span class="eyebrow">${esc(NOT_FOUND.eyebrow)}</span>`,
+    `<h1>${esc(NOT_FOUND.heading)}</h1>`,
+    `<p>${esc(NOT_FOUND.body)}</p>`,
+    `<div class="status-page-actions"><a class="btn btn-primary" href="/">${esc(NOT_FOUND.homeLabel)}</a><a class="btn btn-secondary" href="/app">${esc(NOT_FOUND.appLabel)}</a></div>`,
+    "</section>",
+    "</main>",
+  ].join("\n      ");
+}
+
 function buildPage(opts: {
   path: RoutePath;
   mainMarkup: string;
   jsonLd: string;
+  /** Pages that are not a real route (the 404 page): own meta, no canonical, not indexed. */
+  standalone?: { title: string; description: string };
 }): string {
-  const meta = ROUTE_META[opts.path];
+  const meta = opts.standalone ?? ROUTE_META[opts.path];
   const url = `${SITE.url}${opts.path === "/" ? "/" : opts.path}`;
+  const shareImage = `${SITE.url}/icons/icon-512.png`;
 
   return [
     "<!doctype html>",
@@ -336,19 +396,26 @@ function buildPage(opts: {
     "  <head>",
     '    <meta charset="UTF-8" />',
     '    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />',
-    '    <meta name="viewport" content="width=device-width, initial-scale=1.0" />',
-    '    <meta name="theme-color" content="#1c2b21" />',
+    '    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />',
+    '    <link rel="manifest" href="/manifest.webmanifest" />',
+    '    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />',
+    '    <meta name="theme-color" content="#ffffff" />',
     `    <meta name="description" content="${esc(meta.description)}" />`,
     `    <title>${esc(meta.title)}</title>`,
-    `    <link rel="canonical" href="${url}" />`,
+    opts.standalone ? '    <meta name="robots" content="noindex" />' : `    <link rel="canonical" href="${url}" />`,
     `    <meta property="og:type" content="website" />`,
     '    <meta property="og:site_name" content="Sarateal" />',
     `    <meta property="og:title" content="${esc(meta.title)}" />`,
     `    <meta property="og:description" content="${esc(meta.description)}" />`,
-    `    <meta property="og:url" content="${url}" />`,
+    ...(opts.standalone ? [] : [`    <meta property="og:url" content="${url}" />`]),
+    `    <meta property="og:image" content="${shareImage}" />`,
+    '    <meta property="og:image:width" content="512" />',
+    '    <meta property="og:image:height" content="512" />',
+    '    <meta property="og:locale" content="en_KE" />',
     '    <meta name="twitter:card" content="summary" />',
     `    <meta name="twitter:title" content="${esc(meta.title)}" />`,
     `    <meta name="twitter:description" content="${esc(meta.description)}" />`,
+    `    <meta name="twitter:image" content="${shareImage}" />`,
     "",
     ...opts.jsonLd.split("\n").map((line) => `    ${line}`),
     "",
@@ -384,7 +451,19 @@ function homeJsonLd(): string {
     description: SITE.description,
     inLanguage: "en",
   };
-  return ld([{ "@context": "https://schema.org", "@graph": [org, website] }]);
+  const howTo = {
+    "@type": "HowTo",
+    name: "How to use Sarateal",
+    description: HOW_TO.slides.map((slide) => slide.text).join(" "),
+    step: HOW_TO.steps.map((step, index) => ({
+      "@type": "HowToStep",
+      position: index + 1,
+      name: step.title,
+      text: step.body,
+      url: `${SITE.url}${step.href}`,
+    })),
+  };
+  return ld([{ "@context": "https://schema.org", "@graph": [org, website, howTo] }]);
 }
 
 function appJsonLd(): string {
@@ -502,6 +581,16 @@ function llmsTxt(): string {
     `- [Market intelligence workspace](${SITE.url}/app): Log real supply, demand and price records in your browser and get an opportunity (O) and confidence (C) score per market-product cell, with tracked matches end to end.`,
     `- [Sarateal API](${SITE.url}/developers): Read-only REST API for market reference data and weather-signal forecasts, no API key required.`,
     "",
+    "## How to use Sarateal",
+    "",
+    ...HOW_TO.steps.map((step, index) => `${index + 1}. **${step.title}.** ${step.body}`),
+    "",
+    "## What makes Sarateal different",
+    "",
+    DIFFERENCE.body,
+    "",
+    ...DIFFERENCE.points.map((point) => `- **${point.title}.** ${point.here}`),
+    "",
     "## The STMOI methodology",
     "",
     "The Spatiotemporal Market Opportunity Index scores every market-product cell from real evidence only. Opportunity (O) and confidence (C) are computed separately and combined only through a 2x2 entry-signal rule (strong entry / promising / avoid / insufficient data). Empty data shows as low confidence, never as a simulated guess.",
@@ -532,6 +621,12 @@ writeFileSync(join(DIST, "about.html"), buildPage({ path: "/about", mainMarkup: 
 writeFileSync(join(DIST, "terms.html"), buildPage({ path: "/terms", mainMarkup: legalMain(TERMS), jsonLd: legalJsonLd(TERMS) }), "utf8");
 writeFileSync(join(DIST, "privacy.html"), buildPage({ path: "/privacy", mainMarkup: legalMain(PRIVACY), jsonLd: legalJsonLd(PRIVACY) }), "utf8");
 
+writeFileSync(
+  join(DIST, "404.html"),
+  buildPage({ path: "/", mainMarkup: notFoundMain(), jsonLd: "", standalone: NOT_FOUND }),
+  "utf8",
+);
+
 writeFileSync(join(DIST, "robots.txt"), robotsTxt(), "utf8");
 writeFileSync(join(DIST, "sitemap.xml"), sitemapXml(), "utf8");
 writeFileSync(join(DIST, "llms.txt"), llmsTxt(), "utf8");
@@ -543,4 +638,42 @@ for (const file of ["index.html", "app.html", "developers.html", "about.html", "
   }
 }
 
-console.log("Prerender complete: index.html, app.html, developers.html, about.html, terms.html, privacy.html, robots.txt, sitemap.xml, llms.txt");
+// ---------- Service worker ----------
+//
+// Everything the app needs to open and work offline is listed for the
+// service worker to fetch once. The About page's formula renderer and its
+// fonts are left out: they are large and only needed on that one page, where
+// they are cached the first time they are used.
+
+const SHELL_PATHS = ["/", "/app", "/about", "/developers", "/terms", "/privacy"];
+const OFFLINE_ASSETS = readdirSync(join(DIST, "assets"))
+  .filter((name) => /\.(js|css)$/.test(name) && !name.startsWith("Formula-"))
+  .sort()
+  .map((name) => `/assets/${name}`);
+const PRECACHE = [
+  ...SHELL_PATHS,
+  ...OFFLINE_ASSETS,
+  "/manifest.webmanifest",
+  "/favicon.svg",
+  "/icons/icon-192.png",
+];
+const swVersion = createHash("sha256")
+  .update(PRECACHE.join("|"))
+  .update(SHELL_PATHS.map((path) => readFileSync(join(DIST, path === "/" ? "index.html" : `${path.slice(1)}.html`), "utf8")).join(""))
+  .digest("hex")
+  .slice(0, 12);
+const swTemplate = readFileSync(join(import.meta.dirname, "sw.template.js"), "utf8");
+
+if (!swTemplate.includes('"__VERSION__"') || !swTemplate.includes("__PRECACHE__")) {
+  throw new Error("Prerender: sw.template.js is missing its placeholders.");
+}
+
+writeFileSync(
+  join(DIST, "sw.js"),
+  swTemplate.replace('"__VERSION__"', JSON.stringify(swVersion)).replace("__PRECACHE__", JSON.stringify(PRECACHE)),
+  "utf8",
+);
+
+console.log(
+  `Prerender complete: 6 pages, 404.html, robots.txt, sitemap.xml, llms.txt, sw.js (${PRECACHE.length} files available offline)`,
+);

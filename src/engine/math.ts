@@ -31,14 +31,22 @@ export function normChange(x: number, k = 3): number {
   return 0.5 + 0.5 * Math.tanh(x * k);
 }
 
-export function recencyMultiplier(isoDate: string, halfLifeDays = 30): number {
-  const ageDays = (Date.now() - Date.parse(isoDate)) / 86_400_000;
+// Dates a little ahead of the clock (a phone set a few hours fast, or a
+// date-only value read in another timezone) count as "now", not as invalid.
+const FUTURE_TOLERANCE_DAYS = 2;
 
-  if (!Number.isFinite(ageDays) || ageDays < 0) {
+export function recencyMultiplier(
+  isoDate: string,
+  halfLifeDays = 30,
+  now: number = Date.now(),
+): number {
+  const ageDays = (now - Date.parse(isoDate)) / 86_400_000;
+
+  if (!Number.isFinite(ageDays) || ageDays < -FUTURE_TOLERANCE_DAYS) {
     return 0;
   }
 
-  return Math.exp(-ageDays / halfLifeDays);
+  return Math.exp(-Math.max(0, ageDays) / halfLifeDays);
 }
 
 export function haversineKm(

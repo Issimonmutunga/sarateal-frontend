@@ -70,7 +70,6 @@ export function InsightsPanel({ cells }: InsightsPanelProps) {
     <div className="insights-panel">
       <section className="today-picture" aria-label="Today's market picture">
         <div className="today-picture-head">
-          <p className="eyebrow">At a glance</p>
           <h3>Today's market picture</h3>
         </div>
         <div className="today-picture-grid">
@@ -79,7 +78,7 @@ export function InsightsPanel({ cells }: InsightsPanelProps) {
             <p className="today-sub">
               {strongest
                 ? `${strongest.locationName} · ${strongest.productName}`
-                : "No scored cells yet."}
+                : "No places have a score yet."}
             </p>
             <p className="today-value">
               {strongest && gap > 0 ? `+${fmt(gap)} ${strongest.productUnit}` : "—"}
@@ -87,7 +86,7 @@ export function InsightsPanel({ cells }: InsightsPanelProps) {
             <p className="today-why">
               {strongest && gap > 0
                 ? "Buyers want more than is currently on offer here."
-                : "Log real records and scores appear here instantly."}
+                : "Add records and scores appear here straight away."}
             </p>
           </div>
 
@@ -101,8 +100,8 @@ export function InsightsPanel({ cells }: InsightsPanelProps) {
             <p className="today-value">{coverage.scored}</p>
             <p className="today-why">
               {coverage.scored > 0
-                ? "Every score traces to real records you logged."
-                : "A cell needs three real records before it scores."}
+                ? "Every score comes from records you added."
+                : "A product in a place needs three records before it gets a score."}
             </p>
           </div>
 
@@ -111,31 +110,31 @@ export function InsightsPanel({ cells }: InsightsPanelProps) {
               {matches.length > 0
                 ? medianDeal !== null
                   ? "Deals move in about a week."
-                  : `${matches.length} match${matches.length === 1 ? "" : "es"} in your pipeline.`
-                : "No matches yet."}
+                  : `${matches.length} deal${matches.length === 1 ? "" : "s"} in progress.`
+                : "No deals yet."}
             </h4>
             <p className="today-sub">
-              {matches.length > 0 ? `Median ${medianDeal?.toFixed(1) ?? "—"} days` : "Match pipeline"}
+              {matches.length > 0 ? `Typically ${medianDeal?.toFixed(1) ?? "—"} days` : "Your deals"}
             </p>
             <p className="today-value">{medianDeal !== null ? `${medianDeal.toFixed(1)} d` : matches.length}</p>
             <p className="today-why">
               {matches.length > 0
-                ? "Strong cells land here automatically."
-                : "Score a strong cell and the first match appears here."}
+                ? "Good opportunities are added here automatically."
+                : "When a place scores well, your first deal appears here."}
             </p>
           </div>
         </div>
       </section>
 
       <div className="section-heading">
-        <h3>Market intelligence</h3>
-        <p className="section-subnote">Opportunities, coverage, pipeline.</p>
+        <h3>The details</h3>
+        <p className="section-subnote">Best places, how much is scored, and your deals.</p>
       </div>
 
       <div className="insights-grid">
         <section className="insights-card">
           <h4>Top opportunities</h4>
-          {top.length === 0 && <p className="muted">No scored cells yet.</p>}
+          {top.length === 0 && <p className="muted">No places have a score yet.</p>}
           <ol className="insight-list">
             {top.map(({ rank, cell }) => (
               <li key={cell.key}>
@@ -159,8 +158,8 @@ export function InsightsPanel({ cells }: InsightsPanelProps) {
         </section>
 
         <section className="insights-card">
-          <h4>County leaderboard</h4>
-          {counties.length === 0 && <p className="muted">No scored cells yet.</p>}
+          <h4>Best counties</h4>
+          {counties.length === 0 && <p className="muted">No places have a score yet.</p>}
           <ol className="insight-list">
             {counties.slice(0, 8).map((county, index) => (
               <li key={county.county}>
@@ -173,20 +172,20 @@ export function InsightsPanel({ cells }: InsightsPanelProps) {
                 </span>
                 <span className="insight-value">
                   <strong>{county.actionable}</strong> actionable
-                  <span className="insight-signal">avg opportunity {county.avgOpportunity.toFixed(0)}</span>
+                  <span className="insight-signal">average score {county.avgOpportunity.toFixed(0)}</span>
                 </span>
               </li>
             ))}
           </ol>
           <p className="section-subnote">
-            {entryUnits.toFixed(0)} total tracked units across {coverage.scored} scored cells.
+            {entryUnits.toFixed(0)} units tracked across {coverage.scored} places with a score.
           </p>
         </section>
       </div>
 
       <div className="insights-grid">
         <section className="insights-card">
-          <h4>Coverage</h4>
+          <h4>How much is scored</h4>
           <p className="coverage-line">
             <strong>{coverage.scored}</strong> scored ·{" "}
             <strong>{coverage.actionable}</strong> worth a look ·{" "}
@@ -198,8 +197,8 @@ export function InsightsPanel({ cells }: InsightsPanelProps) {
         </section>
 
         <section className="insights-card">
-          <h4>Match pipeline</h4>
-          {matches.length === 0 && <p className="muted">No matches yet.</p>}
+          <h4>Your deals</h4>
+          {matches.length === 0 && <p className="muted">No deals yet.</p>}
           <div className="funnel">
             {(["open", "contacted", "deal", "closed"] as const).map((status) => {
               const count = funnel[status];

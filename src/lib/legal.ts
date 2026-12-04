@@ -50,6 +50,7 @@ export const PRIVACY: LegalDoc = {
       list: [
         "The Sarateal API: provides the list of counties, products and markets, and weather forecasts for map coordinates.",
         "A small anonymous \"I'm here\" signal to the Sarateal API about every 45 seconds while the site is open, so it can show how many people are online. It carries only a random number made up by your browser tab, which is forgotten about 90 seconds after you leave.",
+        "Only if you turn on \"Show me on the map\": the name of one coarse map square, sent with that same signal. Your device looks up its position once, works out which square it falls in (about 5 km wide, or about 80 km if you choose the wider option) and sends only the square. Your coordinates are never sent or saved. The server keeps the square in memory for about 90 seconds, shows it to others only as a count, and merges squares with fewer than five people into bigger ones. It is off until you turn it on, and you can turn it off at any time on the map or in Settings.",
         "OpenStreetMap Nominatim: turns a market or place name into map coordinates. Only the place name is sent.",
         "OpenStreetMap tile servers: provide the map images.",
         "Our hosting provider: serves the website itself.",

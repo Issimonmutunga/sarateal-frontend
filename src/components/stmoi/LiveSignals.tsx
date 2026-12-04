@@ -91,7 +91,7 @@ export function LiveSignals({ counties, referenceReady, cells }: SignalProps) {
           type: "Supply" as const,
           trend: "Plentiful",
           title: `${cell.locationName} · ${cell.productName}`,
-          why: `Logged supply covers demand in this cell — prices may soften.`,
+          why: `There is enough on offer here to meet demand, so prices may ease.`,
           value: `${fmt(cell.supplyUnits)} ${cell.productUnit}`,
         };
       })
@@ -133,7 +133,7 @@ export function LiveSignals({ counties, referenceReady, cells }: SignalProps) {
       const result = await resolveLocation(query, "Kenya");
       setGeocoded(result);
     } catch (error: unknown) {
-      setGeocodeError(error instanceof Error ? error.message : "Failed to geocode.");
+      setGeocodeError(error instanceof Error ? error.message : "Couldn't find that place.");
     } finally {
       setGeocodeLoading(false);
     }
@@ -169,9 +169,9 @@ export function LiveSignals({ counties, referenceReady, cells }: SignalProps) {
       )}
 
       <section className="live-card signals-block">
-        <h3>Weather — county risk</h3>
+        <h3>Weather in your county</h3>
         <p className="muted">
-          Forecast for a county, cached {ttlLabel(WEATHER_TTL_MS)}. Feeds the seasonal score.
+          The forecast for a county, refreshed every {ttlLabel(WEATHER_TTL_MS)}. Bad weather lowers the timing part of the score.
         </p>
 
         <div className="form-row">
@@ -233,7 +233,7 @@ export function LiveSignals({ counties, referenceReady, cells }: SignalProps) {
         )}
 
         <details className="signal-tools">
-          <summary>Tools — resolve a place name</summary>
+          <summary>Find a place on the map</summary>
           <div className="signal-tools-body">
             <form
               className="entry-form"
@@ -256,7 +256,7 @@ export function LiveSignals({ counties, referenceReady, cells }: SignalProps) {
               </button>
             </form>
 
-            {geocodeLoading && <p className="workspace-note">Resolving location…</p>}
+            {geocodeLoading && <p className="workspace-note">Looking it up…</p>}
             {geocodeError && <p className="workspace-note is-warning">{geocodeError}</p>}
 
             {geocoded && (
@@ -274,7 +274,7 @@ export function LiveSignals({ counties, referenceReady, cells }: SignalProps) {
               </div>
             )}
 
-            {!geocoded && !geocodeError && <p className="muted">Nothing resolved yet.</p>}
+            {!geocoded && !geocodeError && <p className="muted">Nothing looked up yet.</p>}
           </div>
         </details>
       </section>

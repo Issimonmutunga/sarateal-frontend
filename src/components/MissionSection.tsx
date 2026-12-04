@@ -4,7 +4,6 @@ import { OnlineNow } from "./OnlineNow";
 export function MissionSection({ showPresence = true }: { showPresence?: boolean }) {
   return (
     <section className="mission" id="mission" aria-labelledby="mission-title" data-reveal>
-      <span className="eyebrow">{MISSION.eyebrow}</span>
       <h2 id="mission-title" className="mission-statement">
         {MISSION.statement}
       </h2>

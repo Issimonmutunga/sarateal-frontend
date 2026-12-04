@@ -26,9 +26,6 @@ export function AboutPage() {
   return (
     <div className="about-page">
       <section className="about-hero" data-reveal>
-        <span className="eyebrow" aria-hidden="true">
-          {ABOUT.eyebrow}
-        </span>
         <h1>{ABOUT.title}</h1>
         <p className="about-subheading">{ABOUT.subheading}</p>
         <blockquote className="about-question">“{ABOUT.question}”</blockquote>
@@ -40,9 +37,6 @@ export function AboutPage() {
         <div className="about-ctas">
           <a className="btn btn-primary" href="/app">
             Open the workspace
-          </a>
-          <a className="btn btn-secondary" href="/developers">
-            For developers
           </a>
         </div>
       </section>

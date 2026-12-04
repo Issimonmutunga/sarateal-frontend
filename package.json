@@ -1,13 +1,20 @@
 {
-  "name": "frontend",
+  "name": "sarateal-frontend",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "Sarateal: local-first market intelligence for farmers and buyers.",
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build && node --import tsx scripts/prerender.ts",
     "lint": "eslint .",
-    "test:engine": "node --import tsx --test scripts/*.test.ts",
+    "typecheck": "tsc -b",
+    "test": "node --import tsx --test scripts/*.test.ts",
+    "test:engine": "npm test",
+    "check": "npm run lint && npm run test && npm run build",
     "preview": "vite preview"
   },
   "dependencies": {

@@ -53,7 +53,7 @@ export function DatasetPanel() {
 
   async function eraseAllRecords(): Promise<void> {
     const confirmed = window.confirm(
-      "Erase all supply, demand, price and match records from this browser? Reference data is kept.",
+      "Erase everything you have added on this device: produce for sale, produce wanted, prices and deals? The lists of counties, products and markets are kept.",
     );
 
     if (!confirmed) {
@@ -95,7 +95,7 @@ export function DatasetPanel() {
       throw new DatasetImportError(
         error instanceof DatasetImportError
           ? error.message
-          : "Could not read the dataset file.",
+          : "Could not read that file.",
       );
     }
 
@@ -138,17 +138,17 @@ export function DatasetPanel() {
   return (
     <div className="dataset-panel">
       <div className="section-heading">
-        <h3>Local dataset management</h3>
+        <h3>Back up and restore</h3>
         <p className="section-subnote">
-          Export or import this browser's dataset as JSON / CSV. Real records only.
+          Save a copy of your records as a file, or bring records in from a file.
         </p>
       </div>
 
       <ul className="dataset-counts">
-        <li>{supplies} supply</li>
-        <li>{demands} demand</li>
-        <li>{prices} price</li>
-        <li>{matches} matches</li>
+        <li>{supplies} for sale</li>
+        <li>{demands} wanted</li>
+        <li>{prices} prices</li>
+        <li>{matches} deals</li>
         <li>{counties} counties</li>
         <li>{products} products</li>
         <li>{markets} markets</li>
@@ -161,7 +161,7 @@ export function DatasetPanel() {
           disabled={busy !== null}
           onClick={() => void run("json-export", () => exportJson())}
         >
-          {busy === "json-export" ? "Exporting…" : "Export JSON"}
+          {busy === "json-export" ? "Saving…" : "Save full backup"}
         </button>
         <button
           type="button"
@@ -169,7 +169,7 @@ export function DatasetPanel() {
           disabled={busy !== null}
           onClick={() => void run("csv-export", () => exportCsv())}
         >
-          {busy === "csv-export" ? "Exporting…" : "Export CSV"}
+          {busy === "csv-export" ? "Saving…" : "Save as spreadsheet"}
         </button>
         <button
           type="button"
@@ -177,7 +177,7 @@ export function DatasetPanel() {
           disabled={busy !== null}
           onClick={() => importInputRef.current?.click()}
         >
-          Import JSON/CSV…
+          Restore from a file…
         </button>
         <button
           type="button"
@@ -185,7 +185,7 @@ export function DatasetPanel() {
           disabled={busy !== null}
           onClick={() => void run("refresh-reference", () => refreshReferenceCache())}
         >
-          {busy === "refresh-reference" ? "Refreshing…" : "Refresh reference data"}
+          {busy === "refresh-reference" ? "Updating…" : "Update market lists"}
         </button>
         <button
           type="button"
@@ -214,7 +214,7 @@ export function DatasetPanel() {
 
       {importPreview !== null && (
         <div className="import-preview">
-          <h4>Import preview — not applied yet</h4>
+          <h4>Check before restoring: nothing has changed yet</h4>
           <p className="section-subnote">
             This file <strong>replaces</strong> all current records. Nothing changes until you
             confirm.

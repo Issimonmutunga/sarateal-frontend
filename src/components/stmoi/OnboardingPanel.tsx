@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { db, setOnboardingDone, type UserRole } from "../../lib/db";
 import { openHelp, ROLE_COPY, ROLE_ORDER, type Tab } from "../../lib/journey";
@@ -62,6 +62,14 @@ export function OnboardingPanel({
   const canContinuePlace = referenceReady && countyName !== "" && (isObserver || productId !== "");
   const quantityValid = Number(quantity) > 0;
 
+  // First visit is one question on a clean page: the workspace menu is put
+  // away until the person finishes or skips (see "is-welcome" in shell.css).
+  useEffect(() => {
+    document.documentElement.classList.add("is-welcome");
+
+    return () => document.documentElement.classList.remove("is-welcome");
+  }, []);
+
   const finish = async (tab: Tab) => {
     await setOnboardingDone(true);
     onComplete(tab);
@@ -103,27 +111,24 @@ export function OnboardingPanel({
   return (
     <div className="onboarding-panel journey-onboarding">
       <div className="onboarding-top">
-        <ol className="journey-steps" aria-label={`Step ${stepIndex + 1} of ${steps.length}`}>
-          {steps.map((entry, index) => (
-            <li
-              key={entry.id}
-              className={index < stepIndex ? "is-done" : index === stepIndex ? "is-active" : undefined}
-            >
-              <span className="journey-step-dot">{index < stepIndex ? <AppIcon name="check" size={12} /> : index + 1}</span>
-              <span className="journey-step-label">{entry.label}</span>
-            </li>
-          ))}
-        </ol>
+        <p className="onboarding-count">
+          Step {stepIndex + 1} of {steps.length}
+          <strong>{steps[stepIndex].label}</strong>
+        </p>
         {step !== "done" && (
-          <button type="button" className="text-button" onClick={() => void finish("overview")}>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => void finish("overview")}>
             Skip for now
           </button>
         )}
       </div>
+      <div className="onboarding-bar" aria-hidden="true">
+        {steps.map((entry, index) => (
+          <span key={entry.id} className={index < stepIndex ? "is-done" : index === stepIndex ? "is-active" : undefined} />
+        ))}
+      </div>
 
       {step === "role" && (
         <div className="onboarding-step">
-          <p className="eyebrow">Welcome to Sarateal</p>
           <h2>What brings you here?</h2>
           <p className="section-subnote">
             We'll set things up for you. No sign-up — you can change this any time.
@@ -141,7 +146,7 @@ export function OnboardingPanel({
                 }}
               >
                 <span className="role-card-icon">
-                  <AppIcon name={ROLE_COPY[candidate].icon} size={24} />
+                  <AppIcon name={ROLE_COPY[candidate].icon} size={20} />
                 </span>
                 <strong>{ROLE_COPY[candidate].label}</strong>
                 <span>{ROLE_COPY[candidate].body}</span>
@@ -149,14 +154,15 @@ export function OnboardingPanel({
             ))}
           </div>
 
-          <button type="button" className="text-button help-link" onClick={openHelp}>
-            <AppIcon name="help" size={16} /> How does Sarateal work?
-          </button>
-
-          <p className="onboarding-legal">
-            Your records stay on this device. By continuing you agree to the{" "}
-            <a href="/terms">Terms of use</a> and <a href="/privacy">Privacy policy</a>.
-          </p>
+          <div className="onboarding-foot">
+            <button type="button" className="text-button help-link" onClick={openHelp}>
+              <AppIcon name="help" size={16} /> How does Sarateal work?
+            </button>
+            <p className="onboarding-legal">
+              Your records stay on this device. By continuing you agree to the <a href="/terms">Terms of use</a> and{" "}
+              <a href="/privacy">Privacy policy</a>.
+            </p>
+          </div>
         </div>
       )}
 

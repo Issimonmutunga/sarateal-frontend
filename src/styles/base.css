@@ -14,48 +14,48 @@
    ============================================================ */
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  /* Surfaces: moss, with warm (not white) translucency */
-  --bg: #1c2b21;
-  --bg-deep: #141f18;
-  --bg-glow: rgba(222, 196, 140, 0.07);
-  --surface: rgba(236, 226, 205, 0.035);
-  --surface-2: rgba(236, 226, 205, 0.06);
-  --surface-3: rgba(236, 226, 205, 0.1);
-  --surface-solid: #233228;
-  --surface-sunken: rgba(8, 14, 10, 0.26);
-  --line: rgba(232, 222, 200, 0.09);
-  --line-strong: rgba(232, 222, 200, 0.17);
+  /* Surfaces: plain white, with faint black washes */
+  --bg: #ffffff;
+  --bg-deep: #ffffff;
+  --bg-glow: transparent;
+  --surface: rgba(0, 0, 0, 0.025);
+  --surface-2: rgba(0, 0, 0, 0.05);
+  --surface-3: rgba(0, 0, 0, 0.09);
+  --surface-solid: #ffffff;
+  --surface-sunken: rgba(0, 0, 0, 0.04);
+  --line: rgba(0, 0, 0, 0.12);
+  --line-strong: rgba(0, 0, 0, 0.26);
 
-  /* Text: rice paper, stone, lichen grey */
-  --ink: #ece6d8;
-  --ink-2: #d3ccbc;
-  --muted: #aaa694;
-  --faint: #959281;
+  /* Text: black and greys */
+  --ink: #000000;
+  --ink-2: #1f1f1f;
+  --muted: #555555;
+  --faint: #6b6b6b;
 
-  /* Accents: unbleached cream, lichen, clay, ochre, persimmon */
-  --cream: #e8dcba;
-  --cream-hover: #f0e7cc;
-  --cream-ink: #1f2a20;
-  --mint: #b4c99b;
-  --mint-tint: rgba(180, 201, 155, 0.13);
-  --clay: #c9916b;
-  --clay-tint: rgba(201, 145, 107, 0.14);
-  --amber: #d4b26b;
-  --amber-tint: rgba(212, 178, 107, 0.13);
-  --danger: #d98d79;
-  --danger-tint: rgba(217, 141, 121, 0.13);
+  /* Accents: black does the work; colour is kept only where it carries meaning */
+  --cream: #000000;
+  --cream-hover: #2b2b2b;
+  --cream-ink: #ffffff;
+  --mint: #333333;
+  --mint-tint: rgba(0, 0, 0, 0.07);
+  --clay: #8a4b22;
+  --clay-tint: rgba(138, 75, 34, 0.1);
+  --amber: #8a6100;
+  --amber-tint: rgba(138, 97, 0, 0.1);
+  --danger: #b3261e;
+  --danger-tint: rgba(179, 38, 30, 0.09);
 
   /* Entry signals */
-  --sig-strong: #a9cd96;
-  --sig-strong-tint: rgba(169, 205, 150, 0.13);
-  --sig-promising: #d4b26b;
-  --sig-promising-tint: rgba(212, 178, 107, 0.13);
-  --sig-avoid: #a5a291;
-  --sig-avoid-tint: rgba(165, 162, 145, 0.13);
-  --sig-insufficient: #d98d79;
-  --sig-insufficient-tint: rgba(217, 141, 121, 0.13);
+  --sig-strong: #1f7a3d;
+  --sig-strong-tint: rgba(31, 122, 61, 0.1);
+  --sig-promising: #8a6100;
+  --sig-promising-tint: rgba(138, 97, 0, 0.1);
+  --sig-avoid: #6b6b6b;
+  --sig-avoid-tint: rgba(0, 0, 0, 0.07);
+  --sig-insufficient: #b3261e;
+  --sig-insufficient-tint: rgba(179, 38, 30, 0.09);
 
   /* Shape: slightly uneven, like thrown clay */
   --r-xl: 28px 22px 30px 24px / 24px 30px 22px 28px;
@@ -64,13 +64,26 @@
   --r-sm: 8px 7px 9px 7px;
   --r-pill: 999px;
   --shadow: none;
-  --shadow-lift: 0 30px 80px -30px rgba(0, 0, 0, 0.6);
+  --shadow-lift: 0 24px 60px -30px rgba(0, 0, 0, 0.28);
   --blur: blur(16px);
 
   /* Type */
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+
+  /* Type scale: nine steps, and nothing in between. Benchmarked against
+     Stripe, Linear and Vercel: 16px body, 14 and 12 below it, and a short
+     ladder of headings that grows with the screen. */
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-base: 1rem;
+  --fs-md: 1.125rem;
+  --fs-lg: 1.375rem;
+  --fs-xl: clamp(1.375rem, 1vw + 1.1rem, 1.75rem);
+  --fs-2xl: clamp(1.75rem, 2vw + 1.1rem, 2.5rem);
+  --fs-3xl: clamp(2.125rem, 3vw + 1.2rem, 3.25rem);
+  --fs-hero: clamp(2.5rem, 5vw + 1rem, 4rem);
 
   /* Space: room to breathe */
   --sp-1: 8px;
@@ -89,7 +102,7 @@
   --gutter: clamp(20px, 5vw, 56px);
 
   /* Paper grain, drawn once as SVG noise */
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.92 0 0 0 0 0.88 0 0 0 0 0.78 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grain: none;
 }
 
 /* ---------- Base ---------- */
@@ -109,11 +122,7 @@ html {
 body {
   min-height: 100vh;
   margin: 0;
-  background:
-    radial-gradient(1200px 800px at 92% -12%, var(--bg-glow), transparent 60%),
-    radial-gradient(1000px 800px at -10% 115%, rgba(0, 0, 0, 0.22), transparent 60%),
-    var(--bg);
-  background-attachment: fixed;
+  background: var(--bg);
   color: var(--ink);
   font-family: var(--font);
   font-size: 16px;
@@ -149,24 +158,24 @@ h4 {
 }
 
 h1 {
-  font-size: clamp(1.9rem, 3.2vw, 2.5rem);
+  font-size: var(--fs-2xl);
   font-weight: 700;
   letter-spacing: -0.028em;
   line-height: 1.08;
 }
 
 h2 {
-  font-size: 1.5rem;
+  font-size: var(--fs-xl);
   letter-spacing: -0.022em;
 }
 
 h3 {
-  font-size: 1.17rem;
+  font-size: var(--fs-md);
   letter-spacing: -0.016em;
 }
 
 h4 {
-  font-size: 1rem;
+  font-size: var(--fs-base);
   letter-spacing: -0.01em;
 }
 
@@ -230,7 +239,7 @@ kbd {
   margin: 0;
   color: var(--mint);
   font-family: var(--font);
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   letter-spacing: -0.005em;
   text-transform: none;
@@ -252,7 +261,7 @@ kbd {
 .section-subnote {
   margin: 8px 0 0;
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: var(--fs-base);
   line-height: 1.65;
 }
 
@@ -284,10 +293,10 @@ kbd {
   border: 0;
   background: none;
   color: var(--cream);
-  font-size: 0.92rem;
+  font-size: var(--fs-base);
   font-weight: 500;
   text-decoration: underline;
-  text-decoration-color: rgba(232, 220, 186, 0.35);
+  text-decoration-color: rgba(0, 0, 0, 0.35);
   text-decoration-thickness: 1px;
   text-underline-offset: 5px;
 }
@@ -310,7 +319,7 @@ kbd {
   border-radius: var(--r-pill);
   background: var(--surface-2);
   color: var(--ink);
-  font-size: 0.94rem;
+  font-size: var(--fs-base);
   font-weight: 500;
   letter-spacing: 0.005em;
   line-height: 1.2;
@@ -342,6 +351,17 @@ kbd {
   background: var(--surface-2);
 }
 
+/* Quiet button: no outline until it is hovered. */
+.btn-ghost {
+  background: transparent;
+  color: var(--ink-2);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
 .btn-danger,
 .is-danger {
   border-color: transparent;
@@ -352,7 +372,7 @@ kbd {
 .btn-sm {
   min-height: 38px;
   padding: 0 16px;
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
 }
 
 .icon-button {
@@ -406,7 +426,7 @@ kbd {
   border-radius: var(--r-pill);
   background: transparent;
   color: var(--muted);
-  font-size: 0.87rem;
+  font-size: var(--fs-sm);
   font-weight: 500;
   white-space: nowrap;
   text-decoration: none;
@@ -451,7 +471,7 @@ kbd {
   border-radius: var(--r-pill);
   background: var(--surface-2);
   color: var(--ink-2);
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
   font-weight: 700;
   line-height: 1.4;
   white-space: nowrap;
@@ -495,7 +515,7 @@ kbd {
   border-radius: var(--r-pill);
   background: var(--cream);
   color: var(--cream-ink);
-  font-size: 0.64rem;
+  font-size: var(--fs-xs);
   font-weight: 800;
   line-height: 1;
 }
@@ -518,7 +538,7 @@ textarea {
   border-radius: var(--r-md);
   background: var(--surface-sunken);
   color: var(--ink);
-  font-size: 0.95rem;
+  font-size: var(--fs-base);
   transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
@@ -556,7 +576,7 @@ textarea:focus {
 }
 
 input[type="date"]::-webkit-calendar-picker-indicator {
-  filter: invert(0.85);
+  filter: none;
 }
 
 input[type="range"] {
@@ -575,7 +595,7 @@ input[type="radio"] {
   gap: 6px;
   min-width: 0;
   color: var(--ink-2);
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
 }
 
@@ -591,7 +611,7 @@ input[type="radio"] {
 
 .form-status {
   color: var(--muted);
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
 }
 
 .hidden-file-input {
@@ -635,7 +655,7 @@ input[type="radio"] {
   border-radius: var(--r-md);
   background: var(--surface);
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
 }
 
 .workspace-note.is-warning {
@@ -674,14 +694,14 @@ input[type="radio"] {
 .data-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
 }
 
 .data-table th {
   padding: 12px 16px;
   border-bottom: 1px solid var(--line);
   color: var(--faint);
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
   font-weight: 500;
   letter-spacing: 0.01em;
   text-align: left;
@@ -731,7 +751,7 @@ input[type="radio"] {
   display: inline-block;
   color: var(--ink);
   font-family: var(--display);
-  font-size: 1.45rem;
+  font-size: var(--fs-lg);
   font-weight: 700;
   letter-spacing: -0.035em;
   line-height: 1;
@@ -739,15 +759,15 @@ input[type="radio"] {
 }
 
 .sarateal-logo.is-nav {
-  font-size: 1.3rem;
+  font-size: var(--fs-lg);
 }
 
 .sarateal-logo.is-footer {
-  font-size: 1.15rem;
+  font-size: var(--fs-md);
 }
 
 .sarateal-logo.is-hero {
-  font-size: clamp(2.6rem, 8vw, 4rem);
+  font-size: var(--fs-hero);
   letter-spacing: -0.045em;
 }
 
@@ -766,7 +786,7 @@ input[type="radio"] {
   position: absolute;
   inset: 0;
   border: 0;
-  background: rgba(10, 16, 12, 0.62);
+  background: rgba(0, 0, 0, 0.4);
   backdrop-filter: blur(6px);
   cursor: pointer;
 }
@@ -792,7 +812,7 @@ input[type="radio"] {
 }
 
 .help-head h2 {
-  font-size: 1.35rem;
+  font-size: var(--fs-lg);
 }
 
 .help-dialog h3 {
@@ -828,7 +848,7 @@ input[type="radio"] {
   border-radius: 50%;
   background: var(--cream);
   color: var(--cream-ink);
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   font-weight: 800;
 }
 
@@ -862,7 +882,7 @@ input[type="radio"] {
   align-items: start;
   gap: 12px;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
 }
 
 .help-signals .signal-chip {
@@ -877,7 +897,7 @@ input[type="radio"] {
   border-radius: var(--r-md);
   background: var(--surface-sunken);
   color: var(--muted);
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
 }
 
 .help-privacy svg {
@@ -903,6 +923,94 @@ input[type="radio"] {
     opacity: 0;
     transform: translateY(8px);
   }
+}
+
+/* ---------- Skip link, offline notice, status pages ---------- */
+
+.skip-link {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  z-index: 1000;
+  padding: 10px 16px;
+  border-radius: var(--r-md);
+  background: var(--cream);
+  color: var(--cream-ink);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+.offline-notice {
+  position: fixed;
+  top: calc(var(--topbar-h) + 10px);
+  left: 50%;
+  z-index: 60;
+  width: max-content;
+  max-width: min(34rem, calc(100vw - 2 * var(--sp-2)));
+  margin: 0;
+  padding: 10px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--surface-solid);
+  box-shadow: var(--shadow-lift);
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  transform: translateX(-50%);
+}
+
+.offline-notice strong {
+  color: var(--amber);
+}
+
+.status-page {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: var(--sp-6) 0;
+}
+
+.status-page h1 {
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.status-page p {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-base);
+  line-height: 1.7;
+}
+
+.status-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: var(--sp-2);
+}
+
+.status-page-detail {
+  margin-top: var(--sp-2);
+  color: var(--faint);
+  font-size: var(--fs-sm);
+}
+
+.status-page-detail code {
+  display: block;
+  margin-top: 8px;
+  font-family: var(--mono);
+  overflow-wrap: anywhere;
 }
 
 /* ---------- Motion ---------- */
@@ -935,14 +1043,23 @@ input[type="radio"] {
 /* ---------- Maps (Leaflet) ---------- */
 
 .leaflet-container {
-  background: var(--bg-deep) !important;
+  background: #f4f4f4 !important;
   font-family: var(--font) !important;
 }
 
-/* Light OSM tiles, turned into a dark green-tinted basemap. */
+/* Figure and ground: the basemap is washed to a pale, low-contrast grey so
+   it recedes, and everything drawn on top (pins, people) carries the ink. */
 .leaflet-tile-pane {
-  filter: invert(1) hue-rotate(180deg) saturate(0.35) brightness(0.85) contrast(0.9) sepia(0.15);
-  opacity: 0.8;
+  filter: grayscale(1) contrast(0.82) brightness(1.08);
+  opacity: 0.72;
+}
+
+.leaflet-container .leaflet-control-scale-line {
+  border-color: var(--muted);
+  background: rgba(255, 255, 255, 0.8);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  text-shadow: none;
 }
 
 .leaflet-container .leaflet-bar,
@@ -964,7 +1081,7 @@ input[type="radio"] {
 }
 
 .leaflet-container .leaflet-control-attribution {
-  background: rgba(20, 31, 24, 0.75);
+  background: rgba(255, 255, 255, 0.8);
   color: var(--faint);
 }
 

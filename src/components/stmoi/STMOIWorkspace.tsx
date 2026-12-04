@@ -17,7 +17,8 @@ const CommunityScreen = lazy(() =>
   import("../community/CommunityScreen").then((module) => ({ default: module.CommunityScreen })),
 );
 import { navigateHash, openAppTab } from "../../lib/hash";
-import { greeting, homeSubtitle, ROLE_EVENT, roleFromHash, sectionFor, tabFromHash, type Tab } from "../../lib/journey";
+import { greeting, homeSubtitle, NEXT_STEP, ROLE_EVENT, roleFromHash, sectionFor, tabFromHash, type Tab } from "../../lib/journey";
+import { restoreWhereabouts } from "../../lib/whereabouts";
 import { AddEntryFlow, type Kind } from "./AddEntryFlow";
 import { DatasetPanel } from "./DatasetPanel";
 import { InsightsPanel } from "./InsightsPanel";
@@ -175,7 +176,7 @@ export function STMOIWorkspace({ initialTab }: STMOIWorkspaceProps) {
       .catch((error: unknown) => {
         if (!cancelled) {
           setReferenceError(
-            error instanceof Error ? error.message : "Failed to load reference data.",
+            error instanceof Error ? error.message : "Couldn't load the lists of products and markets.",
           );
         }
       });
@@ -270,6 +271,12 @@ export function STMOIWorkspace({ initialTab }: STMOIWorkspaceProps) {
 
   const showOnboarding = onboardingOpen && !onboardingDone;
   const section = sectionFor(activeTab);
+  const nextStep = NEXT_STEP[activeTab];
+
+  // Someone who chose to appear on the map stays on it while the app is open.
+  useEffect(() => {
+    restoreWhereabouts();
+  }, []);
 
   const chooseRole = (next: UserRole) => {
     setRole(next);
@@ -404,6 +411,19 @@ export function STMOIWorkspace({ initialTab }: STMOIWorkspaceProps) {
 
             {activeTab === "settings" && <SettingsPanel />}
           </div>
+
+          {nextStep && (
+            <aside className="next-step" aria-label="Next step">
+              <div>
+                <strong>{nextStep.title}</strong>
+                <span>{nextStep.body}</span>
+              </div>
+              <a className="btn btn-secondary" href={nextStep.href}>
+                {nextStep.cta}
+                <AppIcon name="arrow" size={15} />
+              </a>
+            </aside>
+          )}
         </div>
       )}
     </section>

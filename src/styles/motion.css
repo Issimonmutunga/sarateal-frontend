@@ -1,0 +1,503 @@
+/* ============================================================
+   Motion: everything that moves, in one place.
+
+   Slow, soft and few: things settle into place like paper being
+   laid down, nothing bounces or flashes. All of it sits behind
+   `prefers-reduced-motion: no-preference`, so people who ask
+   their device for less motion get a still page with nothing
+   hidden or delayed. Loaded last so it can layer over components.
+   ============================================================ */
+
+:root {
+  --ease-settle: cubic-bezier(0.22, 0.8, 0.26, 1);
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes settle-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes tile-in {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+
+@keyframes float {
+  50% {
+    translate: 0 -7px;
+  }
+}
+
+@keyframes glow-drift {
+  from {
+    transform: translate3d(-6%, -4%, 0) scale(1);
+    opacity: 0.75;
+  }
+
+  to {
+    transform: translate3d(8%, 6%, 0) scale(1.18);
+    opacity: 1;
+  }
+}
+
+@keyframes word-in {
+  from {
+    opacity: 0;
+    translate: 0 0.4em;
+    filter: blur(4px);
+  }
+}
+
+@keyframes tick-fill {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes header-settle {
+  to {
+    border-bottom-color: var(--line-strong);
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 14px 34px -22px rgba(0, 0, 0, 0.3);
+  }
+}
+
+@keyframes read-progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---------- Pages cross-fade into each other ---------- */
+
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.32s;
+    animation-timing-function: var(--ease-soft);
+  }
+
+  /* ---------- Scroll reveal: a longer, softer settle ---------- */
+
+  [data-reveal] {
+    transform: translateY(22px);
+    transition:
+      opacity 0.9s var(--ease-settle),
+      transform 0.9s var(--ease-settle);
+  }
+
+  /* ---------- Landing hero ---------- */
+
+  .home-shell {
+    position: relative;
+    isolation: isolate;
+  }
+
+  /* A faint shade that drifts very slowly behind the headline. */
+  .home-shell::before {
+    content: "";
+    position: absolute;
+    top: -6%;
+    right: -12%;
+    z-index: -1;
+    width: min(720px, 90vw);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.02) 55%, transparent);
+    filter: blur(8px);
+    pointer-events: none;
+    animation: glow-drift 22s ease-in-out infinite alternate;
+  }
+
+  .home-hero-copy > * {
+    animation: settle-in 0.9s var(--ease-settle) both;
+  }
+
+  .home-hero-copy > :nth-child(1) {
+    animation-delay: 0.05s;
+  }
+
+  .home-hero-copy > :nth-child(2) {
+    animation-delay: 0.14s;
+  }
+
+  .home-hero-copy > :nth-child(3) {
+    animation-delay: 0.26s;
+  }
+
+  .home-hero-copy > :nth-child(4) {
+    animation-delay: 0.38s;
+  }
+
+  .home-hero-copy > :nth-child(5) {
+    animation-delay: 0.5s;
+  }
+
+  .hero-tile {
+    animation: tile-in 0.8s var(--ease-settle) both;
+    transition:
+      background 0.4s ease,
+      border-color 0.4s ease,
+      translate 0.45s var(--ease-settle),
+      box-shadow 0.45s ease;
+  }
+
+  .hero-tile:nth-child(1) {
+    animation-delay: 0.3s;
+  }
+
+  .hero-tile:nth-child(2) {
+    animation-delay: 0.42s;
+  }
+
+  .hero-tile:nth-child(3) {
+    animation-delay: 0.54s;
+  }
+
+  .hero-tile:nth-child(4) {
+    animation-delay: 0.66s;
+  }
+
+  .hero-tile:hover,
+  .hero-tile:focus-visible {
+    translate: 0 -6px;
+    box-shadow: var(--shadow-lift);
+  }
+
+  /* Each object bobs on its pedestal, out of step with its neighbours. */
+  .hero-tile-icon {
+    animation: float 7s ease-in-out infinite;
+  }
+
+  .hero-tile:nth-child(2) .hero-tile-icon {
+    animation-delay: -2.1s;
+  }
+
+  .hero-tile:nth-child(3) .hero-tile-icon {
+    animation-delay: -4.2s;
+  }
+
+  .hero-tile:nth-child(4) .hero-tile-icon {
+    animation-delay: -5.6s;
+  }
+
+  .hero-tile-stage::after {
+    transition: scale 0.45s var(--ease-settle), opacity 0.45s ease;
+  }
+
+  .hero-tile:hover .hero-tile-stage::after {
+    scale: 0.82;
+    opacity: 0.7;
+  }
+
+  .hero-tile-go {
+    transition:
+      background 0.35s ease,
+      color 0.35s ease,
+      translate 0.35s var(--ease-settle);
+  }
+
+  .hero-tile:hover .hero-tile-go,
+  .hero-tile:focus-visible .hero-tile-go {
+    background: var(--cream);
+    color: var(--cream-ink);
+    translate: 4px 0;
+  }
+
+  /* ---------- Buttons and links ---------- */
+
+  .btn {
+    transition:
+      background 0.3s ease,
+      border-color 0.3s ease,
+      translate 0.3s var(--ease-settle),
+      scale 0.15s ease,
+      box-shadow 0.3s ease;
+  }
+
+  .btn:hover:not(:disabled) {
+    translate: 0 -2px;
+  }
+
+  .btn:active:not(:disabled) {
+    translate: 0 0;
+    scale: 0.975;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    box-shadow: 0 14px 32px -16px rgba(0, 0, 0, 0.45);
+  }
+
+  /* Arrows lean the way they point. */
+  :is(.howto-foot, .difference, .status-page) .btn svg,
+  .welcome-back svg {
+    transition: translate 0.3s var(--ease-settle);
+  }
+
+  :is(.howto-foot, .difference, .status-page) .btn:hover svg,
+  .welcome-back:hover svg {
+    translate: 3px 0;
+  }
+
+  .site-nav-link,
+  .footer-cols a {
+    transition:
+      background 0.3s ease,
+      color 0.3s ease;
+  }
+
+  /* ---------- Header settles and a reading line grows as you scroll ---------- */
+
+  @supports (animation-timeline: scroll()) {
+    .site-header {
+      animation: header-settle linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 140px;
+    }
+
+    .site:not(.is-app)::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      right: 0;
+      left: 0;
+      z-index: 45;
+      height: 2px;
+      background: linear-gradient(90deg, var(--mint), var(--cream));
+      transform: scaleX(0);
+      transform-origin: left;
+      pointer-events: none;
+      animation: read-progress linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+
+  /* ---------- Mission: the three principles arrive one after another ---------- */
+
+  .mission[data-reveal] .mission-principles li {
+    opacity: 0;
+    translate: 0 14px;
+    transition:
+      opacity 0.8s var(--ease-settle),
+      translate 0.8s var(--ease-settle);
+  }
+
+  .mission[data-reveal].is-revealed .mission-principles li {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  .mission[data-reveal].is-revealed .mission-principles li:nth-child(2) {
+    transition-delay: 0.14s;
+  }
+
+  .mission[data-reveal].is-revealed .mission-principles li:nth-child(3) {
+    transition-delay: 0.28s;
+  }
+
+  /* ---------- What makes it different: the bars fill when they come into view ---------- */
+
+  .difference-meter-track > span {
+    transform-origin: left;
+    transition: transform 1.3s var(--ease-settle) 0.25s;
+  }
+
+  .difference-example[data-reveal]:not(.is-revealed) .difference-meter-track > span {
+    transform: scaleX(0);
+  }
+
+  .difference-card:nth-child(2) .difference-meter-track > span {
+    transition-delay: 0.55s;
+  }
+
+  .difference-card-signal {
+    transition: opacity 0.6s ease 1.2s;
+  }
+
+  .difference-example[data-reveal]:not(.is-revealed) .difference-card-signal {
+    opacity: 0;
+  }
+
+  .difference-row {
+    transition:
+      opacity 0.9s var(--ease-settle),
+      transform 0.9s var(--ease-settle),
+      background 0.4s ease;
+  }
+
+  .difference-row .mission-index {
+    transition: translate 0.4s var(--ease-settle);
+  }
+
+  .difference-row:hover .mission-index {
+    translate: 4px 0;
+  }
+
+  /* ---------- How-to player ---------- */
+
+  .howto-word {
+    animation: word-in 0.5s var(--ease-settle) both;
+  }
+
+  .howto-art > * {
+    animation: settle-in 0.6s var(--ease-settle) both;
+  }
+
+  .howto-art > :nth-child(2) {
+    animation-delay: 0.1s;
+  }
+
+  .howto-art > :nth-child(3) {
+    animation-delay: 0.2s;
+  }
+
+  .howto-art > :nth-child(4) {
+    animation-delay: 0.3s;
+  }
+
+  .howto-art-track > span {
+    animation: tick-fill 1s var(--ease-settle) 0.3s both;
+  }
+
+  .howto-screen-label {
+    animation: fade-in 0.5s ease both;
+  }
+
+  /* The active tick is the clock: when it is full, the next line comes in. */
+  .howto-tick.is-active > span > span {
+    animation: tick-fill linear both;
+    animation-duration: var(--slide-time, 4.6s);
+  }
+
+  .howto-screen.is-paused .howto-tick.is-active > span > span {
+    animation-play-state: paused;
+  }
+
+  .howto-toggle {
+    display: grid;
+    transition: background 0.3s ease, color 0.3s ease;
+  }
+
+  .howto-step-button {
+    transition:
+      background 0.4s ease,
+      border-color 0.4s ease,
+      translate 0.4s var(--ease-settle);
+  }
+
+  .howto-step.is-active .howto-step-button {
+    translate: 6px 0;
+  }
+
+  .howto-step-number {
+    transition:
+      background 0.4s ease,
+      color 0.4s ease,
+      scale 0.4s var(--ease-settle);
+  }
+
+  .howto-step.is-active .howto-step-number {
+    scale: 1.12;
+  }
+
+  .hero-watch-icon {
+    transition: scale 0.3s var(--ease-settle), background 0.3s ease;
+  }
+
+  .hero-watch:hover .hero-watch-icon {
+    scale: 1.12;
+  }
+
+  /* ---------- Inside the app ---------- */
+
+  /* Each screen rises into place when you switch to it. */
+  .workspace-panel,
+  .status-page {
+    animation: settle-in 0.5s var(--ease-settle) both;
+  }
+
+  .sidebar-link .nav-icon,
+  .mobile-nav a .nav-icon {
+    transition: translate 0.3s var(--ease-settle), color 0.3s ease;
+  }
+
+  .sidebar-link:hover .nav-icon {
+    translate: 2px 0;
+  }
+
+  .role-card,
+  .today-card,
+  .insights-card,
+  .signal-card,
+  .match-card,
+  .next-action-card {
+    transition:
+      background 0.35s ease,
+      border-color 0.35s ease,
+      translate 0.4s var(--ease-settle),
+      box-shadow 0.4s ease;
+  }
+
+  .role-card:hover,
+  .today-card:hover,
+  .insights-card:hover,
+  .signal-card:hover,
+  .match-card:hover,
+  .next-action-card:hover {
+    translate: 0 -3px;
+    box-shadow: 0 22px 44px -30px rgba(0, 0, 0, 0.3);
+  }
+
+  .role-cards > *,
+  .insights-grid > * {
+    animation: settle-in 0.6s var(--ease-settle) both;
+  }
+
+  .role-cards > :nth-child(2),
+  .insights-grid > :nth-child(2) {
+    animation-delay: 0.08s;
+  }
+
+  .role-cards > :nth-child(3),
+  .insights-grid > :nth-child(3) {
+    animation-delay: 0.16s;
+  }
+
+  .insights-grid > :nth-child(4) {
+    animation-delay: 0.24s;
+  }
+
+  .icon-button {
+    transition:
+      background 0.18s ease,
+      color 0.18s ease,
+      scale 0.15s ease;
+  }
+
+  .icon-button:active {
+    scale: 0.92;
+  }
+
+  .offline-notice {
+    animation: fade-in 0.4s ease both;
+  }
+}

@@ -55,6 +55,7 @@ type WeightSet = Record<ComponentKey, number>;
 export function computeSupplyDemand(
   cell: { supply: SupplyRecord[]; demand: DemandRecord[] },
   weights: WeightSet = COMPONENT_WEIGHTS,
+  now?: number,
 ): ComponentScore {
   const records: EvidenceRecordLite[] = [...cell.supply, ...cell.demand];
   const observations = records.length;
@@ -79,7 +80,7 @@ export function computeSupplyDemand(
   return completed(
     "ssd",
     value,
-    evidenceConfidence({ records }),
+    evidenceConfidence({ records, now }),
     observations,
     note,
     weights.ssd,
@@ -90,6 +91,7 @@ export function computePrice(
   cell: { prices: PriceRecord[] },
   allPricesOfProduct: PriceRecord[],
   weights: WeightSet = COMPONENT_WEIGHTS,
+  now?: number,
 ): ComponentScore {
   const observations = cell.prices.length;
 
@@ -129,7 +131,7 @@ export function computePrice(
   return completed(
     "price",
     value,
-    evidenceConfidence({ records: cell.prices }),
+    evidenceConfidence({ records: cell.prices, now }),
     observations,
     note,
     weights.price,
@@ -164,6 +166,7 @@ export function computeAccessibility(
   cell: CellCore,
   providers: ProviderLocation[],
   weights: WeightSet = COMPONENT_WEIGHTS,
+  now?: number,
 ): ComponentScore {
   if (cell.latitude === null || cell.longitude === null) {
     return completed("access", null, 0, 0, "Location coordinates unresolved.", weights.access);
@@ -197,6 +200,7 @@ export function computeAccessibility(
     spatialSpread: pairwiseSpread(
       located.map((provider) => [provider.latitude as number, provider.longitude as number]),
     ),
+    now,
   });
 
   return completed(
@@ -263,6 +267,7 @@ export interface SeasonalInput {
 export function computeSeasonal(
   input: SeasonalInput,
   weights: WeightSet = COMPONENT_WEIGHTS,
+  now?: number,
 ): ComponentScore {
   const evidence: Array<{ weight: number; opportunity: number; label: string }> = [];
 
@@ -343,6 +348,7 @@ export function computeSeasonal(
   const confidence = evidenceConfidence({
     records,
     count: records.length + weatherEvidence,
+    now,
   });
 
   return completed(
@@ -355,7 +361,11 @@ export function computeSeasonal(
   );
 }
 
-export function computeRawCompetition(cell: CellCore, providers: ProviderLocation[]): {
+export function computeRawCompetition(
+  cell: CellCore,
+  providers: ProviderLocation[],
+  now?: number,
+): {
   raw: number;
   confidence: number;
   observations: number;
@@ -382,6 +392,7 @@ export function computeRawCompetition(cell: CellCore, providers: ProviderLocatio
           spatialSpread: pairwiseSpread(
             withSupply.map(({ provider }) => [provider.latitude as number, provider.longitude as number]),
           ),
+          now,
         })
       : 0;
 

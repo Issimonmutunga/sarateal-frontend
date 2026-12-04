@@ -34,6 +34,10 @@ export async function getWeatherSignals(
 
   const signals = await fetchFromApi<WeatherRiskSignal[]>(
     `/weather/forecast?latitude=${latitude}&longitude=${longitude}&forecast_days=${forecastDays}`,
+    undefined,
+    // Weather is an optional signal fetched once per location: never let a
+    // sleeping server stall scoring for every market in turn.
+    { failFast: true },
   );
 
   const record = {
@@ -87,7 +91,7 @@ async function fetchNominatim(
     "accept-language": "en",
   }).toString();
 
-  const response = await fetch(url.toString());
+  const response = await fetch(url.toString(), { signal: AbortSignal.timeout(15_000) });
 
   if (!response.ok) {
     throw new Error(

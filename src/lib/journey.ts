@@ -21,7 +21,7 @@ export type Tab =
   | "community"
   | "settings";
 
-export type Route = "home" | "app" | "developers" | "about" | "terms" | "privacy";
+export type Route = "home" | "app" | "developers" | "about" | "terms" | "privacy" | "notfound";
 
 export type SectionId = "home" | "explore" | "deals" | "records" | "community" | "settings" | "add";
 
@@ -77,7 +77,7 @@ export const SECTIONS: Section[] = [
     label: "Records",
     icon: "book",
     title: "Records",
-    sub: "Everything logged in this browser.",
+    sub: "Everything you have added on this device.",
     tabs: [
       { id: "supply", label: "For sale" },
       { id: "demand", label: "Wanted" },
@@ -115,7 +115,74 @@ export const SECTIONS: Section[] = [
   },
 ];
 
-export const PRIMARY_SECTIONS: SectionId[] = ["home", "explore", "deals", "records", "community"];
+// In the order a person actually moves: see where things stand, find an
+// opportunity, follow the deal, talk to people, then look after the records.
+export const PRIMARY_SECTIONS: SectionId[] = ["home", "explore", "deals", "community", "records"];
+
+export interface NextStep {
+  title: string;
+  body: string;
+  cta: string;
+  href: string;
+}
+
+/** Where each screen leads, so no screen is a dead end. */
+export const NEXT_STEP: Partial<Record<Tab, NextStep>> = {
+  opportunity: {
+    title: "Found a good place?",
+    body: "Good opportunities are saved to My deals, ready for you to call and agree a price.",
+    cta: "Go to My deals",
+    href: "#/app/matches",
+  },
+  insights: {
+    title: "See them on the map",
+    body: "The map shows where each pick is and who is online nearby.",
+    cta: "Open the map",
+    href: "#/app/opportunity",
+  },
+  markets: {
+    title: "Which of these is worth the trip?",
+    body: "The map scores each place from your records and the weather.",
+    cta: "Open the map",
+    href: "#/app/opportunity",
+  },
+  signals: {
+    title: "See what this changes",
+    body: "Weather and price changes feed straight into the scores on the map.",
+    cta: "Open the map",
+    href: "#/app/opportunity",
+  },
+  matches: {
+    title: "Want to ask around first?",
+    body: "Farmers and buyers who are online right now are in the community.",
+    cta: "Open the community",
+    href: "#/app/community",
+  },
+  community: {
+    title: "Heard a price or an offer?",
+    body: "Write it down while it is fresh. Each record makes your scores more sure.",
+    cta: "Add a record",
+    href: "#/app/enter",
+  },
+  supply: {
+    title: "See where this could sell",
+    body: "Your records are scored against every market on the map.",
+    cta: "Find opportunities",
+    href: "#/app/opportunity",
+  },
+  demand: {
+    title: "See where to source it",
+    body: "Your records are scored against every market on the map.",
+    cta: "Find opportunities",
+    href: "#/app/opportunity",
+  },
+  prices: {
+    title: "See what these prices mean",
+    body: "Prices you log sharpen the scores for the same product and county.",
+    cta: "Find opportunities",
+    href: "#/app/opportunity",
+  },
+};
 
 export const ALL_TABS: Tab[] = SECTIONS.flatMap((section) => section.tabs.map((tab) => tab.id));
 

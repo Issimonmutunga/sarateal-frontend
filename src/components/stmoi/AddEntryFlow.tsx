@@ -284,7 +284,6 @@ export function AddEntryFlow({ products, counties, markets, disabled, initialKin
       <div className="add-flow saved-flow">
         {count > 0 ? (
           <>
-            <p className="eyebrow">Saved</p>
             <h2>
               {product} now has a score in {count} place{count === 1 ? "" : "s"}.
             </h2>
@@ -345,7 +344,6 @@ export function AddEntryFlow({ products, counties, markets, disabled, initialKin
           </>
         ) : (
           <>
-            <p className="eyebrow">Saved</p>
             <h2>Thanks — your record is in.</h2>
             <p className="section-subnote">
               {product} in {county} has {result.recordsHere} record{result.recordsHere === 1 ? "" : "s"} so

@@ -78,27 +78,26 @@ export function SensitivityPanel({ config, onConfigChange, onReset }: Sensitivit
     <div className="sensitivity-panel">
       <div className="sensitivity-summary">
         <div>
-          <span className="eyebrow">What-if view</span>
-          <h3>Scoring sensitivity</h3>
+          <h3>Scoring rules</h3>
           <p className="section-subnote">
-            Strong entry needs O ≥ {config.opportunityHigh} and C ≥ {config.confidenceHigh}. Any
-            deviation is a what-if view for <strong>this browser</strong> — records are never
-            modified.
+            A good opportunity needs an opportunity score of at least {config.opportunityHigh} and a
+            confidence score of at least {config.confidenceHigh}. Changes here only affect how scores
+            look on <strong>this device</strong>. Your records are never changed.
           </p>
         </div>
         <span className={`signal-chip${active ? " is-promising" : " is-strong-entry"}`}>
-          {active ? "Custom config" : "Methodology defaults"}
+          {active ? "Your own rules" : "Standard rules"}
         </span>
       </div>
 
       {active && (
         <p className="workspace-note is-warning">
-          Custom configuration active — scores no longer match the methodology defaults.
+          You are using your own rules, so scores will differ from the standard ones.
         </p>
       )}
 
       <details className="sensitivity-group" open={active}>
-        <summary>Component weights (renormalized to 100%)</summary>
+        <summary>How much each signal counts (always adds up to 100%)</summary>
         {WEIGHT_ORDER.map((key) => (
           <Slider
             key={key}
@@ -116,7 +115,7 @@ export function SensitivityPanel({ config, onConfigChange, onReset }: Sensitivit
       </details>
 
       <details className="sensitivity-group" open={active}>
-        <summary>Entry-signal thresholds</summary>
+        <summary>Score needed for each verdict</summary>
         <Slider
           label="Opportunity score line (O)"
           value={config.opportunityHigh}
@@ -139,7 +138,7 @@ export function SensitivityPanel({ config, onConfigChange, onReset }: Sensitivit
           className="btn btn-secondary btn-sm"
           onClick={() => onConfigChange({ ...DEFAULT_SCORING_CONFIG })}
         >
-          Restore methodology defaults
+          Back to standard rules
         </button>
         <button type="button" className="btn btn-danger btn-sm" onClick={onReset}>
           Reset everything in this tab

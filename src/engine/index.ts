@@ -35,6 +35,11 @@ export interface EngineInput {
     latitude: number,
     longitude: number,
   ) => Promise<number | null>;
+  /**
+   * Epoch ms that record recency is measured against. Defaults to the moment
+   * the surface is computed; pass a fixed value for reproducible scoring.
+   */
+  now?: number;
 }
 
 interface CellBucket extends CellCore {
@@ -158,6 +163,7 @@ export async function computeOpportunitySurface(
   config: ScoringConfig = DEFAULT_SCORING_CONFIG,
 ): Promise<OpportunityCell[]> {
   const weights = normalizeWeights(config.weights);
+  const now = input.now ?? Date.now();
   const productById = new Map(input.products.map((product) => [product.id, product]));
   const buckets = buildBuckets(input.supplies, input.demands, input.prices, productById);
 
@@ -289,7 +295,7 @@ export async function computeOpportunitySurface(
 
       competitionRaw.set(
         cellKey(cell.productId, cell.locationName),
-        computeRawCompetition(cell, providers),
+        computeRawCompetition(cell, providers, now),
       );
     }
 
@@ -311,9 +317,9 @@ export async function computeOpportunitySurface(
           : null;
 
       const components: Record<ComponentKey, ComponentScore> = {
-        ssd: computeSupplyDemand(cell, weights),
-        price: computePrice(cell, allPricesOfProduct, weights),
-        access: computeAccessibility(cell, providers, weights),
+        ssd: computeSupplyDemand(cell, weights, now),
+        price: computePrice(cell, allPricesOfProduct, weights, now),
+        access: computeAccessibility(cell, providers, weights, now),
         seasonal: computeSeasonal(
           {
             prices: cell.prices,
@@ -322,6 +328,7 @@ export async function computeOpportunitySurface(
             weatherSuitability,
           },
           weights,
+          now,
         ),
         competition: {
           key: "competition",

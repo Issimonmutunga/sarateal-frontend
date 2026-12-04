@@ -188,9 +188,9 @@ export function RecordsManager() {
   return (
     <div className="records-manager">
       <div className="section-heading">
-        <h3>Record management</h3>
+        <h3>All your records</h3>
         <p className="section-subnote">
-          Review and delete records stored in this browser. Deletions move to trash and can be
+          Review and delete records stored on this device. Deletions move to trash and can be
           restored.
         </p>
       </div>

@@ -5,22 +5,35 @@ import "./styles/explore.css";
 import "./styles/records.css";
 import "./styles/pages.css";
 import "./styles/community.css";
+import "./styles/motion.css";
 
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 
-import { AboutPage } from "./components/AboutPage";
-import { DevelopersPage } from "./components/DevelopersPage";
+import { DifferenceSection } from "./components/DifferenceSection";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 import { HeroSection } from "./components/HeroSection";
-import { LegalPage } from "./components/LegalPage";
+import { HowToSection } from "./components/HowToSection";
 import { MissionSection } from "./components/MissionSection";
+import { NotFoundPage } from "./components/NotFoundPage";
+import { OfflineNotice } from "./components/OfflineNotice";
 import { SiteFooter } from "./components/SiteFooter";
 import { SiteHeader } from "./components/SiteHeader";
-import { STMOIWorkspace } from "./components/stmoi/STMOIWorkspace";
 import { tabFromHash, type Route } from "./lib/journey";
 import { PRIVACY, TERMS } from "./lib/legal";
-import { ROUTE_META, type RoutePath } from "./lib/seo";
+import { NOT_FOUND, ROUTE_META, type RoutePath } from "./lib/seo";
 
-const ROUTE_PATHS: Record<Route, RoutePath> = {
+// Each page beyond the landing page is its own chunk, so a first-time
+// visitor on a slow connection only downloads what they open.
+const STMOIWorkspace = lazy(() =>
+  import("./components/stmoi/STMOIWorkspace").then((module) => ({ default: module.STMOIWorkspace })),
+);
+const AboutPage = lazy(() => import("./components/AboutPage").then((module) => ({ default: module.AboutPage })));
+const DevelopersPage = lazy(() =>
+  import("./components/DevelopersPage").then((module) => ({ default: module.DevelopersPage })),
+);
+const LegalPage = lazy(() => import("./components/LegalPage").then((module) => ({ default: module.LegalPage })));
+
+const ROUTE_PATHS: Record<Exclude<Route, "notfound">, RoutePath> = {
   home: "/",
   app: "/app",
   developers: "/developers",
@@ -29,26 +42,40 @@ const ROUTE_PATHS: Record<Route, RoutePath> = {
   privacy: "/privacy",
 };
 
+const PAGE_BY_PATH: Record<string, Route> = {
+  "/": "home",
+  "/index.html": "home",
+  "/app": "app",
+  "/about": "about",
+  "/developers": "developers",
+  "/terms": "terms",
+  "/privacy": "privacy",
+};
+
 function parseRoute(location: { pathname: string; hash: string }): Route {
+  const pathname = location.pathname.replace(/(\.html|\/)$/, "") || "/";
+  const page = PAGE_BY_PATH[location.pathname] ?? PAGE_BY_PATH[pathname];
+
   // Real pages win over a stale hash: `/about#/app/matches` is the About
   // page, never the workspace — one active nav entry at a time.
-  if (location.pathname === "/about" || location.hash === "#/about") {
+  if (page && page !== "home") {
+    return page;
+  }
+
+  if (!page) {
+    return "notfound";
+  }
+
+  // Links from before the site had real paths: `/#/app/matches` and friends.
+  if (location.hash === "#/about") {
     return "about";
   }
 
-  if (location.pathname === "/terms") {
-    return "terms";
-  }
-
-  if (location.pathname === "/privacy") {
-    return "privacy";
-  }
-
-  if (location.pathname === "/developers" || location.hash === "#/developers") {
+  if (location.hash === "#/developers") {
     return "developers";
   }
 
-  if (location.pathname === "/app" || location.hash.startsWith("#/app")) {
+  if (location.hash.startsWith("#/app")) {
     return "app";
   }
 
@@ -75,71 +102,104 @@ function useRoute(): Route {
 
 function App() {
   const route = useRoute();
-  const routeMeta = ROUTE_META[ROUTE_PATHS[route]];
+  const title = route === "notfound" ? NOT_FOUND.title : ROUTE_META[ROUTE_PATHS[route]].title;
 
   useEffect(() => {
-    document.title = routeMeta.title;
-  }, [routeMeta.title]);
+    document.title = title;
+  }, [title]);
 
+  // Scroll reveal. Pages beyond the landing page load a moment after the
+  // route changes, so new nodes are picked up as they are added: otherwise a
+  // lazily loaded page would stay hidden for good.
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      document.querySelectorAll("[data-reveal]").forEach((node) => node.classList.add("is-revealed"));
-      return;
-    }
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const observer = still
+      ? null
+      : new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-revealed");
+                observer?.unobserve(entry.target);
+              }
+            }
+          },
+          { threshold: 0.15 },
+        );
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-revealed");
-            observer.unobserve(entry.target);
-          }
+    const collect = () => {
+      document.querySelectorAll("[data-reveal]:not(.is-revealed)").forEach((node) => {
+        if (observer) {
+          observer.observe(node);
+        } else {
+          node.classList.add("is-revealed");
         }
-      },
-      { threshold: 0.15 },
-    );
+      });
+    };
 
-    const targets = document.querySelectorAll("[data-reveal]");
+    collect();
 
-    targets.forEach((node) => observer.observe(node));
+    const added = new MutationObserver(collect);
 
-    return () => observer.disconnect();
-  }, [route]);
+    added.observe(document.body, { childList: true, subtree: true });
+
+    return () => {
+      observer?.disconnect();
+      added.disconnect();
+    };
+  }, []);
 
   return (
     <div className={route === "app" ? "site is-app" : "site"}>
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
       <SiteHeader route={route} />
+      <OfflineNotice />
+
+      <ErrorBoundary resetKey={route}>
+        <Suspense fallback={<main className="app-shell" id="main" aria-busy="true" />}>
 
       {route === "home" && (
-        <main className="app-shell home-shell">
+        <main className="app-shell home-shell" id="main">
           <HeroSection />
+          <HowToSection />
+          <DifferenceSection />
           <MissionSection />
         </main>
       )}
 
       {route === "app" && (
-        <main className="app-shell">
+        <main className="app-shell" id="main">
           <STMOIWorkspace initialTab={tabFromHash(window.location.hash) ?? "overview"} />
         </main>
       )}
 
       {route === "developers" && (
-        <main className="app-shell">
+        <main className="app-shell" id="main">
           <DevelopersPage />
         </main>
       )}
 
       {route === "about" && (
-        <main className="app-shell">
+        <main className="app-shell" id="main">
           <AboutPage />
         </main>
       )}
 
       {(route === "terms" || route === "privacy") && (
-        <main className="app-shell">
+        <main className="app-shell" id="main">
           <LegalPage doc={route === "terms" ? TERMS : PRIVACY} />
         </main>
       )}
+
+      {route === "notfound" && (
+        <main className="app-shell" id="main">
+          <NotFoundPage />
+        </main>
+      )}
+        </Suspense>
+      </ErrorBoundary>
 
       <SiteFooter route={route} />
     </div>

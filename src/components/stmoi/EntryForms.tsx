@@ -603,7 +603,7 @@ export function EntryForms({ products, counties, markets, disabled }: EntryForms
         </button>
       </form>
 
-      {disabled && <p className="workspace-note">Waiting for reference data before forms unlock…</p>}
+      {disabled && <p className="workspace-note">Loading the lists of products and markets…</p>}
 
       <BulkEntries products={products} counties={counties} disabled={disabled} />
 

@@ -1,5 +1,5 @@
 import { useReturningUser } from "../hooks/useReturningUser";
-import { HERO, HERO_TILES } from "../lib/seo";
+import { HERO, HERO_TILES, HOW_TO } from "../lib/seo";
 import { AppIcon } from "./AppIcon";
 
 function Lines({ text }: { text: string }) {
@@ -23,13 +23,11 @@ export function HeroSection() {
   return (
     <section className="home-hero" id="hero" data-reveal>
       <div className="home-hero-copy">
-        {returning ? (
+        {returning && (
           <a className="welcome-back" href="/app">
             Welcome back — continue to your workspace
             <AppIcon name="arrow" size={15} />
           </a>
-        ) : (
-          <span className="eyebrow">{HERO.eyebrow}</span>
         )}
         <h1>
           <Lines text={HERO.headline} />
@@ -43,6 +41,14 @@ export function HeroSection() {
             {HERO.secondaryCta.label}
           </a>
         </div>
+        <a className="hero-watch" href="#how">
+          <span className="hero-watch-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor">
+              <path d="M8 5.5v13l11-6.5z" />
+            </svg>
+          </span>
+          {HOW_TO.watchLabel}
+        </a>
       </div>
 
       <div className="hero-tiles">

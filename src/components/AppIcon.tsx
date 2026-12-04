@@ -177,38 +177,15 @@ const PATHS: Record<IconName, string> = {
     "M8.6 2.8C11 2.6 13.2 2.6 15.4 2.8C16.6 2.9 17.2 3.6 17.2 4.8C17.4 9.6 17.4 14.4 17.2 19.2C17.2 20.4 16.6 21.1 15.4 21.2C13.2 21.4 10.9 21.4 8.6 21.2C7.4 21.1 6.8 20.4 6.8 19.2C6.6 14.4 6.6 9.6 6.8 4.8C6.8 3.6 7.4 2.9 8.6 2.8Z",
     "M11 18.4C11.7 18.3 12.4 18.3 13.1 18.4",
   ),
-  // Multicolour: many signals weaving into one clear direction.
+  // Opportunities (Explore): a solid mountain ridge with a second, lower peak.
   converge:
-    `<g stroke-width="1.7" stroke-opacity="0.85">` +
-    `<path stroke="#8fa9c4" d="M2 4.6C6.2 4.2 7.8 9.6 10.2 10.9C11.2 11.5 12.2 11.9 13.2 12"/>` +
-    `<path stroke="#a9cd96" d="M2 8.6C5.2 8.4 7 13.6 9.6 13.4C11 13.3 12 12.3 13.4 12"/>` +
-    `<path stroke="#d4b26b" d="M2 15.2C5 15.6 6.6 10.2 9.4 10.4C11 10.5 12 11.6 13.2 12"/>` +
-    `<path stroke="#b89ab8" d="M2 19.4C6.2 19.8 8 14.6 10.4 13.2C11.3 12.6 12.2 12.1 13.4 12"/>` +
-    `<path stroke="#d98d79" d="M2.2 12.4C5.2 11.4 8.6 12.8 13 12H19.6"/>` +
-    `</g>` +
-    `<path d="M19 9.7 21.9 12 19 14.3Z" fill="#d98d79" stroke="#d98d79" stroke-width="0.6" opacity="0.92"/>`,
-  // Multicolour: a persimmon-dyed washi shopping bag in three-quarter view.
-  // Colour sits slightly off the ink line (riso misregistration); an
-  // unfinished ensō marks the front where a word would usually go.
-  bag:
-    `<g transform="translate(0.45 0.35)" stroke="none">` +
-    `<path fill="#a9614f" fill-opacity="0.9" d="M4.4 8.9C5.7 8.3 7 7.9 8.4 7.5L8.2 20.4C7 20.1 5.8 19.7 4.7 19.2Z"/>` +
-    `<path fill="#d98d79" fill-opacity="0.92" d="M8.4 7.5C12.1 7.9 15.6 8.5 19.3 9.3C19.6 13 19.8 16.6 20.1 20.2C16.1 20.4 12.2 20.5 8.2 20.4Z"/>` +
-    `</g>` +
-    // Ink: loose, broken at the corners, thicker where the brush lands.
-    `<path d="M11.2 8C10.8 5.2 11.9 3.3 13.7 3.2C15.5 3.2 16.4 5.2 16.3 8.4" stroke-width="1.15"/>` +
-    `<path d="M5.8 8.3C5.7 6.7 6.4 5.6 7.4 5.7C8.2 5.8 8.6 6.5 8.6 7.3" stroke-width="0.95" opacity="0.7"/>` +
-    `<path d="M8.9 7.5C12.3 7.9 15.4 8.4 18.8 9.1" stroke-width="1.35"/>` +
-    `<path d="M19.5 10C19.7 13.3 19.9 16.4 20.1 19.6" stroke-width="1.2"/>` +
-    `<path d="M19.6 20.4C16 20.6 12.3 20.6 8.8 20.6" stroke-width="1.45"/>` +
-    `<path d="M8.4 8.2C8.3 12.2 8.3 16 8.2 19.8" stroke-width="1.05"/>` +
-    `<path d="M7.7 7.7C6.6 8 5.5 8.4 4.5 8.9M4.4 10C4.5 13.1 4.6 16 4.7 19.1C5.6 19.5 6.5 19.9 7.4 20.2" stroke-width="0.95" opacity="0.85"/>` +
-    // Ensō: one breath, nearly closed, gap at the upper left.
-    `<path d="M14.1 12C15.6 11.9 16.8 13 16.9 14.4C17 15.9 15.8 17.1 14.3 17.1C12.8 17.1 11.7 16 11.7 14.5C11.7 13.6 12.1 12.9 12.7 12.5" stroke="#f0e7cc" stroke-width="1.05" stroke-opacity="0.95"/>` +
-    `<path d="M14.1 12C15 11.9 15.8 12.3 16.3 12.9" stroke="#f0e7cc" stroke-width="1.7" stroke-opacity="0.95"/>`,
+    `<path fill="currentColor" stroke="none" d="M0.95 17.25C3 15.9 5 13.9 6.3 12.5C6.6 12.2 6.8 12.2 7.1 12.4L7.8 12.9C8.1 13.1 8.3 13 8.6 12.7C10.2 10.9 11.8 8.8 13.23 6.75C16.3 10.3 19.6 14.6 23.24 17.1C19.6 16.6 16.6 14 14.3 11.8C14 11.55 13.8 11.55 13.5 11.8C12.2 13 11 14.4 10.2 15.1C9.5 15.7 8.9 15.7 8.2 15.4C7.5 15.1 7 14.9 6.5 15.1C4.7 15.9 2.9 16.9 0.95 17.25Z"/>`,
+  // My deals: a plain shopping bag.
+  bag: p(
+    "M5.2 8.2C9.7 7.9 14.3 7.9 18.8 8.2C19.2 12.1 19.4 16 19.6 19.9C14.5 20.3 9.5 20.3 4.4 19.9C4.6 16 4.8 12.1 5.2 8.2Z",
+    "M8.8 10.6C8.6 9 8.6 7.6 8.9 6.4C9.3 4.6 10.5 3.6 12 3.6C13.5 3.6 14.7 4.6 15.1 6.4C15.4 7.6 15.4 9 15.2 10.6",
+  ),
 };
-
-const NO_WASH: ReadonlySet<IconName> = new Set<IconName>(["converge", "bag"]);
 
 interface AppIconProps {
   name: IconName;
@@ -216,8 +193,9 @@ interface AppIconProps {
   wash?: boolean;
 }
 
-export function AppIcon({ name, size = 18, wash = true }: AppIconProps) {
-  const markup = (wash && !NO_WASH.has(name) ? iconWashMarkup(name) : "") + PATHS[name];
+// Plain black line icons. The soft wash behind an icon is opt-in.
+export function AppIcon({ name, size = 18, wash = false }: AppIconProps) {
+  const markup = (wash ? iconWashMarkup(name) : "") + PATHS[name];
   return (
     <svg
       viewBox="0 0 24 24"

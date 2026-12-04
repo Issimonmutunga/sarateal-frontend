@@ -79,6 +79,7 @@ test("gaps: a single record surfaces blocking evidence gaps with guidance", asyn
     products: PRODUCTS,
     markets: MARKETS,
     counties: COUNTIES,
+    now: Date.parse(NOW),
   });
 
   assert.equal(cells.length, 1);
@@ -111,6 +112,7 @@ test("gaps: fully evidenced cell is unblocked and the summary reflects it", asyn
     products: PRODUCTS,
     markets: MARKETS,
     counties: COUNTIES,
+    now: Date.parse(NOW),
   });
 
   const [cell] = cells;
@@ -134,6 +136,7 @@ test("gaps: coverage summary counts blocked cells and gaps", async () => {
     products: PRODUCTS,
     markets: MARKETS,
     counties: COUNTIES,
+    now: Date.parse(NOW),
   });
 
   const coverage = surfaceCoverage(cells);

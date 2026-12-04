@@ -38,40 +38,59 @@ async function seedTable(
   await db.meta.put({ key: namespace, value: Date.now() });
 }
 
+async function fillEmptyTablesFromBundle(): Promise<void> {
+  await Promise.all([
+    (await db.counties.count()) === 0
+      ? db.counties.bulkPut(referenceSeed.counties)
+      : Promise.resolve(0),
+    (await db.products.count()) === 0
+      ? db.products.bulkPut(referenceSeed.products)
+      : Promise.resolve(0),
+    (await db.markets.count()) === 0
+      ? db.markets.bulkPut(referenceSeed.markets)
+      : Promise.resolve(0),
+  ]);
+}
+
+function refreshFromApi(): Promise<unknown> {
+  return Promise.all([
+    seedTable("counties", () => fetchFromApi<County[]>("/counties/"), (records) =>
+      db.counties.bulkPut(records as County[]),
+    ),
+    seedTable("products", () => fetchFromApi<Product[]>("/products/"), (records) =>
+      db.products.bulkPut(records as Product[]),
+    ),
+    seedTable("markets", () => fetchFromApi<Market[]>("/markets"), (records) =>
+      db.markets.bulkPut(records as Market[]),
+    ),
+  ]);
+}
+
+/**
+ * Makes sure counties, products and markets are available locally.
+ *
+ * The copy bundled with the app is written first, so the workspace opens at
+ * once: offline, or while the API host is still waking up. A fresher copy is
+ * then fetched in the background and used from the next visit. Pass `force`
+ * to wait for the server instead (the "refresh reference data" control).
+ */
 export async function ensureReferenceData(force = false): Promise<boolean> {
   if (!isIndexedDBAvailable()) {
     return true;
   }
 
+  await fillEmptyTablesFromBundle();
+
   if (force) {
     await db.meta.bulkDelete(["counties", "products", "markets"]);
+    await refreshFromApi();
+
+    return true;
   }
 
-  try {
-    await Promise.all([
-      seedTable("counties", () => fetchFromApi<County[]>("/counties/"), (records) =>
-        db.counties.bulkPut(records as County[]),
-      ),
-      seedTable("products", () => fetchFromApi<Product[]>("/products/"), (records) =>
-        db.products.bulkPut(records as Product[]),
-      ),
-      seedTable("markets", () => fetchFromApi<Market[]>("/markets"), (records) =>
-        db.markets.bulkPut(records as Market[]),
-      ),
-    ]);
-  } catch {
-    await Promise.all([
-      (await db.counties.count()) === 0
-        ? db.counties.bulkPut(referenceSeed.counties)
-        : Promise.resolve(0),
-      (await db.products.count()) === 0
-        ? db.products.bulkPut(referenceSeed.products)
-        : Promise.resolve(0),
-      (await db.markets.count()) === 0
-        ? db.markets.bulkPut(referenceSeed.markets)
-        : Promise.resolve(0),
-    ]);
-  }
+  void refreshFromApi().catch(() => {
+    // Offline or server asleep: the local copy stays in use.
+  });
 
   return true;
 }

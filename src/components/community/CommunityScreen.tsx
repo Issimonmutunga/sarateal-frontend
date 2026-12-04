@@ -110,7 +110,6 @@ function Gate() {
   return (
     <div className="community-gate">
       <div className="community-gate-copy">
-        <p className="eyebrow">Farmer community</p>
         <h2>Talk with farmers and buyers, safely.</h2>
         <p>
           Ask about prices, find buyers for your harvest or share what's happening at your market. Sign in with your
