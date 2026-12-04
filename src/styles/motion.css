@@ -183,30 +183,14 @@
     box-shadow: var(--shadow-lift);
   }
 
-  /* Each object bobs on its pedestal, out of step with its neighbours. */
-  .hero-tile-icon {
-    animation: float 7s ease-in-out infinite;
+  /* The picture eases in a little closer when its tile is pointed at. */
+  .hero-tile-stage img {
+    transition: scale 0.9s var(--ease-settle);
   }
 
-  .hero-tile:nth-child(2) .hero-tile-icon {
-    animation-delay: -2.1s;
-  }
-
-  .hero-tile:nth-child(3) .hero-tile-icon {
-    animation-delay: -4.2s;
-  }
-
-  .hero-tile:nth-child(4) .hero-tile-icon {
-    animation-delay: -5.6s;
-  }
-
-  .hero-tile-stage::after {
-    transition: scale 0.45s var(--ease-settle), opacity 0.45s ease;
-  }
-
-  .hero-tile:hover .hero-tile-stage::after {
-    scale: 0.82;
-    opacity: 0.7;
+  .hero-tile:hover .hero-tile-stage img,
+  .hero-tile:focus-visible .hero-tile-stage img {
+    scale: 1.05;
   }
 
   .hero-tile-go {

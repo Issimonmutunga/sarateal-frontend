@@ -1,5 +1,5 @@
 import type { Route } from "../lib/journey";
-import { FOOTER_LINKS } from "../lib/seo";
+import { FOOTER_LINKS, PHOTO_NOTE } from "../lib/seo";
 import { AppIcon } from "./AppIcon";
 import { OnlineNow } from "./OnlineNow";
 import { SaratealLogo } from "./SaratealLogo";
@@ -59,6 +59,7 @@ export function SiteFooter({ route }: SiteFooterProps) {
           <AppIcon name="lock" size={15} wash={false} />
           Your records stay on your device.
         </span>
+        <span className="footer-note">{PHOTO_NOTE}</span>
       </div>
     </footer>
   );

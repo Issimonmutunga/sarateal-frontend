@@ -55,8 +55,9 @@ export function HeroSection() {
         {HERO_TILES.map((tile) => (
           <a key={tile.title} className="hero-tile" href={tile.href}>
             <span className="hero-tile-stage" aria-hidden="true">
+              <img src={tile.photo} alt="" width={640} height={480} decoding="async" />
               <span className="hero-tile-icon">
-                <AppIcon name={tile.icon} size={30} />
+                <AppIcon name={tile.icon} size={18} />
               </span>
             </span>
             <span className="hero-tile-text">

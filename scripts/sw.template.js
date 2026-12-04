@@ -144,7 +144,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (url.pathname.startsWith("/icons/") || url.pathname === "/favicon.svg" || url.pathname === "/manifest.webmanifest") {
+  if (url.pathname.startsWith("/icons/") || url.pathname.startsWith("/images/") || url.pathname === "/favicon.svg" || url.pathname === "/manifest.webmanifest") {
     event.respondWith(staleWhileRevalidate(request));
   }
 });

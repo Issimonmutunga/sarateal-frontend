@@ -173,11 +173,8 @@
 .hero-tile {
   position: relative;
   display: flex;
-  min-height: 220px;
   flex-direction: column;
-  justify-content: flex-end;
-  gap: 16px;
-  padding: 20px;
+  overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--r-xl);
   background: var(--surface);
@@ -192,42 +189,46 @@
   background: var(--surface-2);
 }
 
+/* The picture fills the top of the tile; everything is kept grey so the
+   pictures sit inside the white and black theme. */
 .hero-tile-stage {
   position: relative;
-  display: grid;
-  flex: 1;
-  place-items: center;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--surface-2);
 }
 
-/* The "pedestal": a soft disc the icon rests on. */
-.hero-tile-stage::after {
-  content: "";
-  position: absolute;
-  bottom: 6px;
-  width: 62%;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--surface-sunken);
+.hero-tile-stage img,
+.site-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.04);
 }
 
+/* The section's icon, as a small badge on the corner of its picture. */
 .hero-tile-icon {
-  position: relative;
+  position: absolute;
+  top: 12px;
+  left: 12px;
   z-index: 1;
   display: grid;
   place-items: center;
-  width: 72px;
-  height: 72px;
-  margin-bottom: 14px;
-  border-radius: 46% 54% 50% 50% / 52% 46% 54% 48%;
-  background: var(--surface-2);
-  color: var(--cream);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
 }
 
 .hero-tile-text {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding-right: 40px;
+  padding: 14px 16px 16px;
 }
 
 .hero-tile-text strong {
@@ -237,14 +238,16 @@
 }
 
 .hero-tile-text span {
+  /* Leaves room for the round arrow in the corner. */
+  padding-right: 36px;
   color: var(--muted);
   font-size: var(--fs-sm);
 }
 
 .hero-tile-go {
   position: absolute;
-  right: 14px;
-  bottom: 16px;
+  right: 12px;
+  bottom: 14px;
   display: grid;
   place-items: center;
   width: 32px;
@@ -256,7 +259,7 @@
 
 @media (min-width: 960px) {
   .home-hero {
-    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
     gap: var(--sp-5);
   }
 
@@ -300,6 +303,27 @@
   color: var(--muted);
   font-size: var(--fs-base);
   line-height: 1.8;
+}
+
+/* A wide picture inside a section. */
+.site-photo {
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  background: var(--surface-2);
+}
+
+.site-photo img {
+  height: auto;
+  aspect-ratio: 2 / 1;
+}
+
+@media (max-width: 639px) {
+  .site-photo img {
+    aspect-ratio: 3 / 2;
+  }
 }
 
 .mission-principles {
@@ -1136,6 +1160,11 @@ li.howto-step:not(:has(button)) {
   height: 6px;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='6' preserveAspectRatio='none'%3E%3Cpath d='M0 3.2C60 2.1 120 4.1 190 3.1S310 1.9 380 3.3 520 4.2 600 2.8' fill='none' stroke='%23e8dec8' stroke-opacity='0.22' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E")
     center / 100% 6px no-repeat;
+}
+
+.footer-note {
+  flex-basis: 100%;
+  font-size: var(--fs-xs);
 }
 
 .footer-privacy {

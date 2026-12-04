@@ -11,6 +11,8 @@ import {
   DEVELOPERS_PAGE,
   DIFFERENCE,
   FOOTER_LINKS,
+  PHOTO_NOTE,
+  type SitePhoto,
   HERO,
   HERO_TILES,
   HOW_TO,
@@ -66,7 +68,7 @@ function footerMarkup(): string {
     `<div class="footer-about"><a class="brand footer-brand" href="/" aria-label="Sarateal home page">${BRAND_MARKUP("is-footer")}</a></div>`,
     `<nav class="footer-cols" aria-label="Footer navigation">${cols}</nav>`,
     "</div>",
-    `<div class="footer-base"><span>© ${new Date().getFullYear()} Sarateal · Free for every farmer and buyer</span><span class="footer-privacy">Your records stay on your device.</span></div>`,
+    `<div class="footer-base"><span>© ${new Date().getFullYear()} Sarateal · Free for every farmer and buyer</span><span class="footer-privacy">Your records stay on your device.</span><span class="footer-note">${esc(PHOTO_NOTE)}</span></div>`,
     "</footer>",
   ].join("\n      ");
 }
@@ -109,7 +111,15 @@ function legalJsonLd(doc: LegalDoc): string {
   ]);
 }
 
-function missionMarkup(): string {
+function photoMarkup(photo: SitePhoto, eager = false): string {
+  return (
+    `<figure class="site-photo"><img src="${esc(photo.src)}" srcset="${esc(photo.small)} 640w, ${esc(photo.src)} ${photo.width}w" ` +
+    `sizes="(min-width: 1240px) 1160px, 94vw" alt="${esc(photo.alt)}" width="${photo.width}" height="${photo.height}" ` +
+    `loading="${eager ? "eager" : "lazy"}" decoding="async" /></figure>`
+  );
+}
+
+function missionMarkup(withPhoto = true): string {
   const principles = MISSION.principles
     .map(
       (principle, index) =>
@@ -121,6 +131,7 @@ function missionMarkup(): string {
     '<section class="mission" id="mission">',
     `<h2 class="mission-statement">${esc(MISSION.statement)}</h2>`,
     `<p class="mission-body">${esc(MISSION.body)}</p>`,
+    withPhoto ? photoMarkup(MISSION.photo) : "",
     `<ol class="mission-principles">${principles}</ol>`,
     "</section>",
   ].join("");
@@ -183,7 +194,7 @@ function homeMain(): string {
     '<div class="hero-tiles">',
     ...HERO_TILES.map(
       (tile) =>
-        `<a class="hero-tile" href="${esc(tile.href)}"><span class="hero-tile-text"><strong>${esc(tile.title)}</strong><span>${esc(tile.caption)}</span></span></a>`,
+        `<a class="hero-tile" href="${esc(tile.href)}"><span class="hero-tile-stage" aria-hidden="true"><img src="${esc(tile.photo)}" alt="" width="640" height="480" decoding="async" /></span><span class="hero-tile-text"><strong>${esc(tile.title)}</strong><span>${esc(tile.caption)}</span></span></a>`,
     ),
     "</div>",
     "</section>",
@@ -304,11 +315,12 @@ function aboutMain(): string {
     '<section class="about-hero">',
     `<h1>${esc(ABOUT.title)}</h1>`,
     `<p class="about-subheading">${esc(ABOUT.subheading)}</p>`,
+    photoMarkup(ABOUT.photo, true),
     `<blockquote class="about-question">“${esc(ABOUT.question)}”</blockquote>`,
     `<div class="about-intro">${ABOUT.intro.map((p) => `<p>${esc(p)}</p>`).join("")}</div>`,
     '<div class="about-ctas"><a class="btn btn-primary" href="/app">Open the workspace</a></div>',
     "</section>",
-    missionMarkup(),
+    missionMarkup(false),
     '<section class="about-block">',
     "<h2>What Sarateal produces</h2>",
     '<p class="section-subnote">For every market, product, and time period, three related outputs.</p>',

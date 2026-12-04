@@ -58,6 +58,13 @@ export const HERO = {
 
 export const MISSION = {
   eyebrow: "Our mission",
+  photo: {
+    src: "/images/road-to-market.webp",
+    small: "/images/road-to-market-640.webp",
+    alt: "Illustration: a pickup loaded with sacks and crates of vegetables on a dirt road through terraced farms, heading for a market town.",
+    width: 1280,
+    height: 640,
+  },
   statement: "Make every purchase fair, and farming worth it.",
   body: "Sarateal turns what farmers and buyers see in their own markets into shared, trustworthy knowledge, so food moves from where it grows to where it is needed and nobody has to sell blind.",
   principles: [
@@ -185,11 +192,31 @@ export const DIFFERENCE = {
   cta: { label: "Read the method", href: "/about" },
 } as const;
 
-export const HERO_TILES: Array<{ icon: "box" | "cart" | "tag" | "chat"; title: string; caption: string; href: string }> = [
-  { icon: "box", title: "Sell a harvest", caption: "See which markets need it", href: "/app#/app/enter?kind=supply" },
-  { icon: "cart", title: "Source produce", caption: "Find supply near you", href: "/app#/app/enter?kind=demand" },
-  { icon: "tag", title: "Log a price", caption: "Keep prices fair for all", href: "/app#/app/enter?kind=price" },
-  { icon: "chat", title: "Talk to growers", caption: "Live, private, nothing saved", href: "/app#/app/community" },
+/** A wide picture shown in a section. `small` is the same picture at half the width, for phones. */
+export interface SitePhoto {
+  src: string;
+  small: string;
+  alt: string;
+  width: number;
+  height: number;
+}
+
+/** The pictures are generated illustrations; the site says so, in the footer. */
+export const PHOTO_NOTE = "Pictures are illustrations made with AI, not photos of real farms or people.";
+
+// Tile pictures are decorative (the tile's own words say what it does), so
+// they carry no alt text. All are 640 x 480.
+export const HERO_TILES: Array<{
+  icon: "box" | "cart" | "tag" | "chat";
+  title: string;
+  caption: string;
+  href: string;
+  photo: string;
+}> = [
+  { icon: "box", title: "Sell a harvest", caption: "See which markets need it", href: "/app#/app/enter?kind=supply", photo: "/images/sell.webp" },
+  { icon: "cart", title: "Source produce", caption: "Find supply near you", href: "/app#/app/enter?kind=demand", photo: "/images/source.webp" },
+  { icon: "tag", title: "Log a price", caption: "Keep prices fair for all", href: "/app#/app/enter?kind=price", photo: "/images/price.webp" },
+  { icon: "chat", title: "Talk to growers", caption: "Live, private, nothing saved", href: "/app#/app/community", photo: "/images/talk.webp" },
 ];
 
 export const NAV: Array<{ label: string; href: string; route?: "home" | "app" | "about"; tab?: string }> = [
@@ -209,6 +236,13 @@ export const GLOBAL_CTAS = {
 
 export const ABOUT = {
   eyebrow: "About Sarateal",
+  photo: {
+    src: "/images/farm-plots.webp",
+    small: "/images/farm-plots-640.webp",
+    alt: "Illustration: small farm plots seen from above, with a dirt road leading to a cluster of market stalls.",
+    width: 1280,
+    height: 640,
+  },
   heading: "Sarateal",
   title: "How Sarateal spots market opportunities",
   subheading: "The method behind the scores: the Spatiotemporal Market Opportunity Index (STMOI).",

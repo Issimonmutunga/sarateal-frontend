@@ -51,6 +51,10 @@
   line-height: 1.5;
 }
 
+.about-hero .site-photo {
+  margin-top: var(--sp-4);
+}
+
 .about-question {
   max-width: 34ch;
   margin: var(--sp-5) 0 0;

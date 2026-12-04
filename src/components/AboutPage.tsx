@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 
 import { ABOUT } from "../lib/seo";
 import { MissionSection } from "./MissionSection";
+import { SitePhoto } from "./SitePhoto";
 
 const Formula = lazy(() => import("./Formula").then((module) => ({ default: module.Formula })));
 
@@ -28,6 +29,7 @@ export function AboutPage() {
       <section className="about-hero" data-reveal>
         <h1>{ABOUT.title}</h1>
         <p className="about-subheading">{ABOUT.subheading}</p>
+        <SitePhoto photo={ABOUT.photo} eager />
         <blockquote className="about-question">“{ABOUT.question}”</blockquote>
         <div className="about-intro">
           {ABOUT.intro.map((paragraph) => (
@@ -41,7 +43,7 @@ export function AboutPage() {
         </div>
       </section>
 
-      <MissionSection showPresence={false} />
+      <MissionSection showPresence={false} showPhoto={false} />
 
       <section className="about-block" data-reveal>
         <h2>What Sarateal produces</h2>
