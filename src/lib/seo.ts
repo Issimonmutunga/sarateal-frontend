@@ -1,6 +1,6 @@
 export const SITE = {
   name: "Sarateal",
-  url: "https://sarateal-frontend.vercel.app",
+  url: "https://sarateal.simonmapper.co.ke",
   tagline: "Food supply intelligence for farmers and buyers.",
   description:
     "Sarateal turns supply, demand, prices and weather signals into a clear picture of every market opportunity.",

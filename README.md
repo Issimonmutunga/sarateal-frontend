@@ -230,8 +230,8 @@ account, community name and "sign my records now" are under
   OAI-SearchBot, ChatGPT-User, PerplexityBot, Google-Extended, Googlebot, Bingbot and Applebot,
   and points at `sitemap.xml`.
 - **Sitemap**: `dist/sitemap.xml` lists `/`, `/app` and `/developers` with
-  `https://sarateal-frontend.vercel.app` as the base (change `SITE.url` in `src/lib/seo.ts` when
-  a custom domain is set).
+  `https://sarateal.simonmapper.co.ke` as the base (`SITE.url` in `src/lib/seo.ts`; change it
+  there if the site moves to another address).
 - **Structured data**: schema.org JSON-LD is emitted per page — Organization + WebSite on home,
   SoftwareApplication on `/app`, WebPage on `/developers` — matched only to content that is
   visibly on the page.
