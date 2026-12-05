@@ -150,6 +150,8 @@
 
 .om-frame {
   position: relative;
+  /* Keeps the map's own layers (Leaflet uses z-index up to 1000) below menus and dialogs. */
+  isolation: isolate;
 }
 
 .om-pin-wrap {
@@ -1538,7 +1540,725 @@
 /* Leaflet only exempts its built-in panes from the site-wide
    "svg { max-width: 100% }"; a custom pane is zero wide, so without this
    the people layer is drawn into a zero-width picture and never shows. */
-.leaflet-container .leaflet-people-pane svg {
+.leaflet-container .leaflet-people-pane svg,
+.leaflet-container .leaflet-route-pane svg {
   max-width: none !important;
   max-height: none !important;
+}
+
+/* ---------- The full map (OpportunityScreen) ----------
+   The map is the page. Everything else is a small panel floating on it:
+   search top, three numbers and a short list at the side (a pill and a
+   bottom sheet on a phone), tool buttons bottom right. */
+
+.opportunity-screen.is-full {
+  position: absolute;
+  inset: 0;
+  display: block;
+  isolation: isolate;
+}
+
+.om-frame.is-full {
+  position: absolute;
+  inset: 0;
+}
+
+.om-frame.is-full .om-stage {
+  height: 100%;
+}
+
+.om-frame.is-full .opportunity-map-canvas {
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Tool buttons */
+.om-tools {
+  position: absolute;
+  right: 12px;
+  bottom: 44px;
+  z-index: 500;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.om-tool {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface-solid);
+  color: var(--ink);
+  box-shadow: var(--float-shadow-sm);
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.om-tool:hover {
+  background: #f0f0f0;
+}
+
+.om-tool[aria-expanded="true"] {
+  border-color: var(--ink);
+}
+
+/* Location on: the button fills with ink, like a switch that is on. */
+.om-tool.is-locate.is-on {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--cream-ink);
+}
+
+.om-tool-count {
+  position: absolute;
+  top: -5px;
+  right: -6px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: 2px solid var(--surface-solid);
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: var(--cream-ink);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
+}
+
+.om-zoom {
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface-solid);
+  box-shadow: var(--float-shadow-sm);
+}
+
+.om-zoom .om-tool {
+  height: 40px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.om-zoom .om-tool + .om-tool {
+  border-top: 1px solid var(--line);
+}
+
+.om-tool.is-minus span {
+  width: 13px;
+  height: 1.6px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.om-pop,
+.om-locate-note {
+  position: absolute;
+  right: 68px;
+  bottom: 44px;
+  border: 1px solid var(--line);
+  background: var(--surface-solid);
+}
+
+.om-pop {
+  z-index: 510;
+  width: min(340px, calc(100% - 80px));
+  max-height: calc(100% - 150px);
+  overflow-y: auto;
+  padding: 14px 16px;
+  border-radius: var(--r-lg);
+  box-shadow: var(--float-shadow);
+}
+
+.om-pop .om-people {
+  margin-top: 0;
+}
+
+.om-pop .om-key {
+  position: static;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  backdrop-filter: none;
+  font-size: var(--fs-sm);
+}
+
+.om-locate-note {
+  z-index: 505;
+  max-width: min(300px, calc(100% - 80px));
+  margin: 0;
+  padding: 9px 13px;
+  border-radius: var(--r-md);
+  box-shadow: var(--float-shadow-sm);
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}
+
+.om-locate-note.is-problem {
+  color: var(--sig-insufficient);
+}
+
+/* A reassurance, not a fixture: it leaves after a few seconds. */
+.om-locate-note.is-brief {
+  animation: om-note-out 0.4s ease 6s forwards;
+}
+
+@keyframes om-note-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* The person: the same ink as people online, but larger, ringed and named,
+   so it can never be mistaken for one of the rough dots. */
+.om-you-wrap,
+.om-distance-wrap {
+  border: 0;
+  background: transparent;
+}
+
+.om-you {
+  position: relative;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+}
+
+.om-you-dot {
+  width: 16px;
+  height: 16px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #000;
+  box-shadow:
+    0 0 0 1.5px #000,
+    0 4px 10px -2px rgba(0, 0, 0, 0.5);
+}
+
+.om-you-pulse {
+  position: absolute;
+  inset: -10px;
+  border: 1.5px solid rgba(0, 0, 0, 0.6);
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.om-you-label {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 50%;
+  padding: 1px 8px;
+  border-radius: var(--r-pill);
+  background: #000;
+  color: #fff;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.om-you.is-sample {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.om-you.is-sample .om-you-dot {
+  width: 14px;
+  height: 14px;
+}
+
+/* The distance, sitting on the dashed line from the person to the place. */
+.om-distance {
+  position: absolute;
+  padding: 2px 9px;
+  border: 1px solid var(--ink);
+  border-radius: var(--r-pill);
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+
+/* Search and filters */
+.map-search-toggle {
+  position: absolute;
+  top: 14px;
+  right: 60px;
+  z-index: 5;
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface-solid);
+  color: var(--ink);
+  box-shadow: var(--float-shadow-sm);
+}
+
+.map-search-toggle.has-filters::after,
+.map-search-more.has-filters::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--surface-solid);
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.map-search {
+  position: absolute;
+  top: 62px;
+  right: 12px;
+  left: 12px;
+  z-index: 5;
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface-solid);
+  box-shadow: var(--float-shadow);
+}
+
+.map-search.is-open {
+  display: flex;
+}
+
+.map-search-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 4px 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: var(--surface-solid);
+  color: var(--muted);
+}
+
+.map-search-field:focus-within {
+  border-color: var(--ink);
+}
+
+.map-search-field input[type="search"] {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+}
+
+.map-search-more {
+  position: relative;
+  display: grid;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-2);
+}
+
+.map-search-more:hover,
+.map-search-more[aria-expanded="true"] {
+  background: var(--surface-2);
+}
+
+.map-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.map-filters select {
+  min-height: 40px;
+  font-size: var(--fs-sm);
+}
+
+.map-filters .surface-signal-chips {
+  flex: none;
+  order: 0;
+  gap: 6px;
+}
+
+.map-filters .filter-chip {
+  min-height: 32px;
+  padding: 0 12px;
+}
+
+.map-filters-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+
+.map-filters-foot .surface-count {
+  margin-right: auto;
+}
+
+.map-filters-foot .text-button {
+  font-size: var(--fs-sm);
+}
+
+/* The small dashboard: three numbers that open into a short list. On a
+   phone it is a pill in the corner that opens as a sheet. */
+.map-dash {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  max-width: calc(100% - 80px);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface-solid);
+  box-shadow: var(--float-shadow);
+}
+
+.map-dash.is-open {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  max-width: none;
+  max-height: 56%;
+  border-width: 1px 0 0;
+  border-radius: 20px 20px 0 0;
+}
+
+.map-dash-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  width: 100%;
+  padding: 9px 14px 9px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.map-dash-head:hover {
+  background: var(--surface);
+}
+
+.map-stat {
+  display: grid;
+  gap: 2px;
+  padding: 0 12px;
+}
+
+.map-stat + .map-stat {
+  border-left: 1px solid var(--line);
+}
+
+.map-stat strong {
+  font-family: var(--display);
+  font-size: var(--fs-md);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.map-stat span {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+
+/* Points the way the panel will move: up to open on a phone, down to close. */
+.map-dash-chevron {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin: 4px 2px 0 auto;
+  border-right: 1.6px solid var(--ink-2);
+  border-bottom: 1.6px solid var(--ink-2);
+  transform: rotate(-135deg);
+}
+
+.map-dash-head .map-stat:last-of-type {
+  padding-right: 18px;
+}
+
+.map-dash.is-open .map-dash-chevron {
+  margin-top: -4px;
+  transform: rotate(45deg);
+}
+
+.map-dash-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 2px 14px 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-top: 1px solid var(--line);
+  scrollbar-color: var(--line-strong) transparent;
+  scrollbar-width: thin;
+}
+
+.map-dash-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+}
+
+.map-dash-title h3 {
+  margin: 0;
+  font-size: var(--fs-base);
+  font-weight: 600;
+}
+
+.map-order {
+  display: flex;
+  gap: 4px;
+}
+
+.map-dash-title .sort-button {
+  min-height: 30px;
+  padding: 0 12px;
+  font-size: var(--fs-xs);
+}
+
+.map-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0 -8px;
+  padding: 0;
+  list-style: none;
+}
+
+.map-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.map-row:hover {
+  background: var(--surface-2);
+}
+
+.map-row-text {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+  min-width: 0;
+}
+
+.map-row-text strong,
+.map-row-text span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.map-row-text strong {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.map-row-text span {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.map-row-score {
+  flex: none;
+  min-width: 36px;
+  padding: 3px 8px;
+  border-radius: var(--r-pill);
+  background: var(--sig-avoid-tint);
+  color: var(--sig-avoid);
+  font-family: var(--display);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  text-align: center;
+}
+
+.map-row-score.is-strong-entry {
+  background: var(--sig-strong-tint);
+  color: var(--sig-strong);
+}
+
+.map-row-score.is-promising {
+  background: var(--sig-promising-tint);
+  color: var(--sig-promising);
+}
+
+.map-row-score.is-insufficient-data {
+  background: var(--sig-insufficient-tint);
+  color: var(--sig-insufficient);
+}
+
+.map-empty {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  padding-top: 2px;
+  font-size: var(--fs-sm);
+}
+
+.map-empty p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.map-dash-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.map-dash-foot .text-button {
+  font-size: var(--fs-sm);
+}
+
+.map-dash-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  text-decoration: none;
+}
+
+.map-dash-link:hover {
+  color: var(--ink);
+}
+
+.map-distance {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  text-align: left;
+}
+
+@media (min-width: 1024px) {
+  .om-zoom {
+    display: flex;
+  }
+
+  .map-search-toggle {
+    display: none;
+  }
+
+  /* Always there on a wide screen: a search box, with the filters behind its button. */
+  .map-search,
+  .map-search.is-open {
+    top: 64px;
+    right: auto;
+    left: 12px;
+    display: flex;
+    width: 300px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .map-search-field {
+    border-color: var(--line);
+    box-shadow: var(--float-shadow-sm);
+  }
+
+  .map-filters {
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--surface-solid);
+    box-shadow: var(--float-shadow);
+  }
+
+  .map-dash,
+  .map-dash.is-open {
+    top: 120px;
+    right: auto;
+    bottom: auto;
+    left: 12px;
+    width: 300px;
+    max-width: none;
+    max-height: calc(100% - 132px);
+    border-width: 1px;
+    border-radius: 18px;
+  }
+
+  .map-dash-head {
+    padding-right: 16px;
+  }
+
+  .map-stat {
+    flex: 1;
+  }
+
+  .map-dash-head .map-stat:last-of-type {
+    padding-right: 12px;
+  }
+
+  .map-dash-chevron {
+    margin-top: -4px;
+    transform: rotate(45deg);
+  }
+
+  .map-dash.is-open .map-dash-chevron {
+    margin-top: 4px;
+    transform: rotate(-135deg);
+  }
 }

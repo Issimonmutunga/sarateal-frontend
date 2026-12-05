@@ -1300,6 +1300,246 @@ html.is-welcome .app-topbar .menu-toggle {
   }
 }
 
+/* ---------- Map view ----------
+   The opportunities map is the page (OpportunityScreen adds "is-map-view"
+   to <html>). The shell steps back: the sidebar folds to a rail of icons,
+   the top bar and the tabs float over the map, and nothing scrolls. */
+
+html.is-map-view {
+  --rail-w: 72px;
+  --float-shadow: 0 12px 30px -14px rgba(0, 0, 0, 0.42), 0 1px 3px rgba(0, 0, 0, 0.1);
+  --float-shadow-sm: 0 3px 10px -3px rgba(0, 0, 0, 0.32);
+}
+
+html.is-map-view .site.is-app {
+  min-height: 100svh;
+}
+
+html.is-map-view .site.is-app .app-shell {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+html.is-map-view .workspace {
+  position: relative;
+  isolation: isolate;
+  gap: 0;
+  height: calc(100svh - var(--mobile-nav-h));
+  /* Low enough that a phone on its side still fits without scrolling. */
+  min-height: 240px;
+}
+
+html.is-map-view .workspace-shell {
+  position: relative;
+  display: block;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+html.is-map-view .workspace-pane {
+  position: absolute;
+  inset: 0;
+  animation: none;
+}
+
+html.is-map-view .next-step {
+  display: none;
+}
+
+/* The page title stays for screen readers; the tabs become floating pills. */
+html.is-map-view .workspace-top {
+  position: absolute;
+  top: 12px;
+  right: 108px;
+  left: 60px;
+  z-index: 6;
+  gap: 0;
+}
+
+html.is-map-view .workspace-top-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+html.is-map-view .section-tabs {
+  gap: 6px;
+  padding: 2px 4px 12px;
+  border-bottom: 0;
+}
+
+html.is-map-view .section-tab {
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface-solid);
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  box-shadow: var(--float-shadow-sm);
+}
+
+html.is-map-view .section-tab.is-active {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--cream-ink);
+}
+
+html.is-map-view .section-tab.is-active::after {
+  display: none;
+}
+
+html.is-map-view .workspace-note {
+  position: absolute;
+  top: 66px;
+  left: 50%;
+  z-index: 7;
+  width: max-content;
+  max-width: min(560px, calc(100% - 24px));
+  background: var(--surface-solid);
+  box-shadow: var(--float-shadow);
+  transform: translateX(-50%);
+}
+
+html.is-map-view .workspace-note.is-warning {
+  border-color: var(--line);
+  background: linear-gradient(var(--amber-tint), var(--amber-tint)), var(--surface-solid);
+}
+
+/* The top bar keeps the menu and the account, as two floating buttons. */
+html.is-map-view .app-topbar {
+  position: fixed;
+  inset: 0 0 auto;
+  padding: 0 12px;
+  border-bottom: 0;
+  background: transparent;
+  backdrop-filter: none;
+  pointer-events: none;
+}
+
+html.is-map-view .app-topbar .menu-toggle,
+html.is-map-view .app-topbar .account-chip {
+  border-color: var(--line);
+  background: var(--surface-solid);
+  box-shadow: var(--float-shadow-sm);
+  pointer-events: auto;
+}
+
+html.is-map-view .app-topbar .menu-toggle {
+  width: 40px;
+  height: 40px;
+}
+
+html.is-map-view .app-topbar .topbar-brand,
+html.is-map-view .app-topbar .topbar-presence,
+html.is-map-view .app-topbar-actions > .icon-button {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  /* The row of tabs scrolls sideways; fade the edge so a cut-off tab reads as "more this way". */
+  html.is-map-view .section-tabs {
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  }
+
+  html.is-map-view .app-topbar .account-chip {
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  html.is-map-view .app-topbar .account-chip-label {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  html.is-map-view .site.is-app {
+    grid-template-columns: var(--rail-w) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  html.is-map-view .workspace {
+    height: 100svh;
+  }
+
+  html.is-map-view .workspace-top {
+    top: 12px;
+    right: auto;
+    left: 12px;
+    max-width: calc(100% - 240px);
+  }
+
+  html.is-map-view .app-topbar {
+    left: var(--rail-w);
+    padding: 0 16px;
+  }
+
+  /* The sidebar as a rail: icons only, names on hover and for screen readers. */
+  html.is-map-view .app-sidebar {
+    grid-row: 1;
+    align-items: center;
+    height: 100svh;
+    padding: 24px 0 18px;
+  }
+
+  html.is-map-view .app-sidebar .brand {
+    padding: 0 0 22px;
+  }
+
+  html.is-map-view .app-sidebar .sarateal-logo {
+    font-size: 0;
+  }
+
+  html.is-map-view .app-sidebar .sarateal-logo::first-letter {
+    font-size: var(--fs-lg);
+  }
+
+  html.is-map-view .sidebar-add {
+    width: 44px;
+    min-height: 44px;
+    margin: 0 0 22px;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+    border-radius: 50%;
+    font-size: 0;
+  }
+
+  html.is-map-view .sidebar-presence {
+    display: none;
+  }
+
+  html.is-map-view .sidebar-nav,
+  html.is-map-view .sidebar-foot {
+    align-items: center;
+  }
+
+  html.is-map-view .sidebar-foot {
+    width: 100%;
+  }
+
+  html.is-map-view .sidebar-link {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  html.is-map-view .sidebar-link .nav-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 /* ---------- Sidebar ---------- */
 
 .app-sidebar .brand {

@@ -13,6 +13,7 @@ import {
   sectionById,
   sectionFor,
   sectionHref,
+  DEFAULT_TAB,
   tabFromHash,
   type Route,
   type SectionId,
@@ -98,7 +99,7 @@ export function SiteHeader({ route }: SiteHeaderProps) {
   }, [menuOpen]);
 
   const inApp = route === "app";
-  const activeTab = inApp ? (tabFromHash(hash) ?? "overview") : null;
+  const activeTab = inApp ? (tabFromHash(hash) ?? DEFAULT_TAB) : null;
   const activeSection: SectionId | null = activeTab ? sectionFor(activeTab).id : null;
   const unread =
     Object.values(community.joined).reduce((sum, room) => sum + room.unread, 0) +
@@ -118,6 +119,7 @@ export function SiteHeader({ route }: SiteHeaderProps) {
         href={inApp ? sectionHref(id) : `/app${sectionHref(id)}`}
         className={`${className}${isActive ? " is-active" : ""}`}
         aria-current={isActive ? "page" : undefined}
+        title={section.label}
         onClick={close}
       >
         <span className="nav-icon">
@@ -259,7 +261,7 @@ export function SiteHeader({ route }: SiteHeaderProps) {
         <a className="brand" href="/" aria-label="Sarateal website">
           <SaratealLogo size="nav" />
         </a>
-        <a className="btn btn-primary sidebar-add" href="#/app/enter">
+        <a className="btn btn-primary sidebar-add" href="#/app/enter" title="Add a record">
           <AppIcon name="plus" size={17} />
           Add a record
         </a>
@@ -271,7 +273,7 @@ export function SiteHeader({ route }: SiteHeaderProps) {
         </nav>
         <div className="sidebar-foot">
           {sectionLink("settings", "sidebar-link")}
-          <button type="button" className="sidebar-link" onClick={openHelp}>
+          <button type="button" className="sidebar-link" title="How it works" onClick={openHelp}>
             <span className="nav-icon">
               <AppIcon name="help" size={19} />
             </span>

@@ -18,7 +18,7 @@ import { NotFoundPage } from "./components/NotFoundPage";
 import { OfflineNotice } from "./components/OfflineNotice";
 import { SiteFooter } from "./components/SiteFooter";
 import { SiteHeader } from "./components/SiteHeader";
-import { tabFromHash, type Route } from "./lib/journey";
+import { DEFAULT_TAB, tabFromHash, type Route } from "./lib/journey";
 import { PRIVACY, TERMS } from "./lib/legal";
 import { NOT_FOUND, ROUTE_META, type RoutePath } from "./lib/seo";
 
@@ -171,7 +171,7 @@ function App() {
 
       {route === "app" && (
         <main className="app-shell" id="main">
-          <STMOIWorkspace initialTab={tabFromHash(window.location.hash) ?? "overview"} />
+          <STMOIWorkspace initialTab={tabFromHash(window.location.hash) ?? DEFAULT_TAB} />
         </main>
       )}
 

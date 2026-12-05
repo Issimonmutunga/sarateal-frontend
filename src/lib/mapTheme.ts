@@ -23,6 +23,8 @@ export const MAP_COLORS = {
   selected: "#000000",
   // People online: solid black with a white halo so a dot reads on any tile.
   people: { dot: "#000000", halo: "#ffffff", outline: "rgba(0, 0, 0, 0.28)" },
+  // The person looking at the map: the same ink, bigger, with a ring.
+  you: { dot: "#000000", ring: "rgba(0, 0, 0, 0.45)" },
 } as const;
 
 // The map never zooms in past the size of the squares people are counted

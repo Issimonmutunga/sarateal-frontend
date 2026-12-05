@@ -322,4 +322,12 @@ The maps on Home and Opportunities can show roughly where people who are online 
 
 This is a combination of known techniques (spatial cloaking with a minimum-count floor, on-device grid snapping, dot-density mapping), not a new one. Known limits: it does not stop someone running many fake clients to fill a square, the server still sees the IP address and the square of each ping, and counts watched over time can reveal arrivals and departures in a quiet square.
 
-The `Permissions-Policy` header in `vercel.json` allows `geolocation=(self)` for this and nothing else.
+The `Permissions-Policy` header in `vercel.json` allows `geolocation=(self)` for this and for the locate button below, and nothing else.
+
+## The main map
+
+The app opens on the opportunities map (`DEFAULT_TAB` in `src/lib/journey.ts`; the welcome steps still come first on a first visit). The map is the page: `OpportunityScreen` adds `is-map-view` to `<html>`, and `shell.css` folds the sidebar to a rail of icons and floats the top bar and the tabs over the map. Measured, the map is about 94% of the view on a desktop and about 92% on a phone; with the default panels open, about 80% of the view is still uncovered map.
+
+- **Small panels** (`explore.css`, "The full map"): a search box with the filters behind one button, three numbers that open into a short list (a pill that opens as a sheet on a phone), and tool buttons bottom right. The list starts open only on screens of 1280 × 760 or more, and then with three rows.
+- **Where am I** (`src/lib/myLocation.ts`): the locate button asks the browser for the position and draws a "You" marker, with a dashed line and the straight-line distance to the place that is picked (`src/lib/distance.ts`). The list can be ordered by nearest. The position stays in memory on the device while the map is open: it is never saved and never sent. This is separate from "Show me on the map" above, which is the only thing that shares anything, and only a coarse square.
+- A saved "on" choice is picked up on the next visit only when the browser has already granted permission, so nobody gets a permission question they did not ask for.

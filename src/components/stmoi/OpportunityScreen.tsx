@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { evidenceGapsForCell, surfaceCoverage } from "../../engine/gaps";
 import { GAP_KM, proximityForCell } from "../../engine/proximity";
@@ -6,9 +6,13 @@ import type { ComponentKey, OpportunityCell } from "../../engine/types";
 import { ENTRY_SIGNALS, SIGNAL_DESCRIPTIONS, SIGNAL_LABELS } from "../../engine/types";
 import { useLiveDexie } from "../../hooks/useDexie";
 import { db } from "../../lib/db";
+import { formatKm, kmBetween, nearest } from "../../lib/distance";
+import type { Point } from "../../lib/distance";
 import { downloadSurfaceCsv } from "../../lib/export";
 import { consumeFocusLocation } from "../../lib/focus";
 import { openAppTab } from "../../lib/hash";
+import { openMapLocation, turnOnMyLocation, useMyLocation } from "../../lib/myLocation";
+import { usePresence } from "../../lib/presence";
 import type { County, Market } from "../../types/api";
 import { AppIcon } from "../AppIcon";
 import { ProductIcon } from "../ProductIcon";
@@ -271,6 +275,25 @@ function CellDetail({ cell, cells }: { cell: OpportunityCell; cells: Opportunity
   );
 }
 
+// The list holds this many rows; on a wide screen it opens with only the
+// first few, so the panel stays small and the map stays in view.
+const LIST_SIZE = 8;
+const LIST_FIRST = 3;
+
+const MAP_SKELETON = (
+  <div className="om-frame is-full">
+    <div className="om-stage">
+      <div className="opportunity-map-canvas">
+        <div className="skeleton-block opportunity-map-skeleton" />
+      </div>
+    </div>
+  </div>
+);
+
+/**
+ * The main map. The map is the page: everything else floats over it as a
+ * few small panels (search, three numbers, a short list) that fold away.
+ */
 export function OpportunityScreen({
   cells,
   loading,
@@ -280,11 +303,54 @@ export function OpportunityScreen({
   referenceReady,
 }: OpportunityScreenProps) {
   const { value: matches = [] } = useLiveDexie(() => db.matches.toArray(), []);
+  const presence = usePresence();
+  const myLocation = useMyLocation();
+  const me = myLocation.position;
+  const searchRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [productFilter, setProductFilter] = useState("");
   const [signalFilter, setSignalFilter] = useState<"" | OpportunityCell["entrySignal"]>("");
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [selectedLocation, setSelectedLocation] = useState<string | null>(null);
   const [focusPending, setFocusPending] = useState<string | null>(() => consumeFocusLocation());
+  // The list starts open only where it leaves most of the map in view.
+  const [dashOpen, setDashOpen] = useState(() => window.matchMedia("(min-width: 1280px) and (min-height: 760px)").matches);
+  // A phone opens the list as a sheet that scrolls, so it shows every row.
+  const [showAll, setShowAll] = useState(() => !window.matchMedia("(min-width: 1024px)").matches);
+  // True when picking a place opened the panel, so closing the place folds it again.
+  const [openedByPick, setOpenedByPick] = useState(false);
+  const [order, setOrder] = useState<"best" | "nearest">("best");
+
+  // The map takes over the page while this screen is up (shell.css). A
+  // layout effect, so the page already has its map shape when the map
+  // inside measures itself.
+  useLayoutEffect(() => {
+    document.documentElement.classList.add("is-map-view");
+
+    return () => document.documentElement.classList.remove("is-map-view");
+  }, []);
+
+  // The device looks for its position only while the map is on screen.
+  useEffect(() => openMapLocation(), []);
+
+  const pick = useCallback(
+    (location: string | null) => {
+      setSelectedLocation(location);
+
+      if (location !== null) {
+        setFiltersOpen(false);
+
+        if (!dashOpen) {
+          setDashOpen(true);
+          setOpenedByPick(true);
+        }
+      } else if (openedByPick) {
+        setDashOpen(false);
+        setOpenedByPick(false);
+      }
+    },
+    [dashOpen, openedByPick],
+  );
 
   useEffect(() => {
     if (focusPending === null || cells.length === 0) {
@@ -295,14 +361,14 @@ export function OpportunityScreen({
 
     const timer = window.setTimeout(() => {
       if (byLocation.has(focusPending)) {
-        setSelectedLocation(focusPending);
+        pick(focusPending);
       }
 
       setFocusPending(null);
     }, 0);
 
     return () => window.clearTimeout(timer);
-  }, [focusPending, cells]);
+  }, [focusPending, cells, pick]);
 
   const productsInCells = useMemo(
     () => [...new Set(cells.map((cell) => cell.productName))].sort((a, b) => a.localeCompare(b)),
@@ -340,216 +406,351 @@ export function OpportunityScreen({
     return byLocation;
   }, [filteredCells]);
 
+  // Where a product-and-place sits: its own position, or its county's.
+  const pointOf = useMemo(() => {
+    const countyPoints = new Map<string, Point>();
+
+    for (const county of counties) {
+      if (county.latitude != null && county.longitude != null) {
+        countyPoints.set(county.name, { latitude: county.latitude, longitude: county.longitude });
+      }
+    }
+
+    return (cell: OpportunityCell): Point | null =>
+      cell.latitude !== null && cell.longitude !== null
+        ? { latitude: cell.latitude, longitude: cell.longitude }
+        : (countyPoints.get(cell.county) ?? null);
+  }, [counties]);
+
+  const byNearest = order === "nearest" && me !== null;
+
+  const listCells = useMemo(
+    () =>
+      byNearest && me !== null
+        ? nearest(me, filteredCells, pointOf, LIST_SIZE).map((entry) => entry.item)
+        : filteredCells.slice(0, LIST_SIZE),
+    [byNearest, me, filteredCells, pointOf],
+  );
+
+  const shownCells = showAll ? listCells : listCells.slice(0, LIST_FIRST);
   const selectedCells = selectedLocation === null ? [] : (locationCells.get(selectedLocation) ?? []);
-
-  const topCells = useMemo(() => [...cells].slice(0, 8), [cells]);
-
+  const selectedPoint = selectedCells.length > 0 ? pointOf(selectedCells[0]) : null;
   const coverage = surfaceCoverage(cells);
-  const scoredCount = cells.filter((cell) => cell.opportunity !== null).length;
+  const filtersActive = query.trim() !== "" || productFilter !== "" || signalFilter !== "";
 
-  const selectLocation = (location: string | null) => {
-    if (location === null || locationCells.has(location)) {
-      setSelectedLocation(location);
+  const selectLocation = useCallback(
+    (location: string | null) => {
+      if (location === null || locationCells.has(location)) {
+        pick(location);
+      }
+    },
+    [locationCells, pick],
+  );
+
+  const toggleFilters = () => {
+    const next = !filtersOpen;
+
+    setFiltersOpen(next);
+
+    if (next) {
+      // On a phone the search box only appears now: put the cursor in it.
+      window.setTimeout(() => searchRef.current?.focus(), 0);
     }
   };
 
-  return (
-    <div className="opportunity-screen">
-      <div className="opportunity-screen-top">
-        <div className="surface-meta">
-          <span className="surface-count">
-            {scoredCount} of {cells.length} products and places have a score. Tap a circle on the map for
-            details.
-          </span>
-          {cells.length > 0 && (
-            <button
-              type="button"
-              className="text-button"
-              onClick={() => void downloadSurfaceCsv(cells, matches)}
-            >
-              <AppIcon name="download" size={15} />
-              Download spreadsheet
-            </button>
-          )}
-        </div>
-      </div>
+  const clearFilters = () => {
+    setQuery("");
+    setProductFilter("");
+    setSignalFilter("");
+  };
 
-      {cells.length > 0 && (
-        <div className="surface-filter-row">
+  const distanceTo = (cell: OpportunityCell): string | null => {
+    const point = me === null ? null : pointOf(cell);
+
+    return me !== null && point !== null ? formatKm(kmBetween(me, point)) : null;
+  };
+
+  const online = presence?.active ?? null;
+  const headLabel =
+    `${coverage.scored} with a score, ${coverage.unblocked} ready to act` +
+    (online === null ? "" : `, ${online} online`) +
+    `. ${dashOpen ? "Hide" : "Show"} the list.`;
+
+  return (
+    <div className="opportunity-screen is-full">
+      {/* The map is up from the first moment; scores arrive on it when they are ready. */}
+      <Suspense fallback={MAP_SKELETON}>
+        <OpportunityMap
+          variant="full"
+          cells={filteredCells}
+          counties={counties}
+          markets={markets}
+          selectedLocation={selectedLocation}
+          onSelect={selectLocation}
+        />
+      </Suspense>
+
+      <button
+        type="button"
+        className={`map-search-toggle${filtersActive ? " has-filters" : ""}`}
+        aria-expanded={filtersOpen}
+        aria-label="Search and filter"
+        title="Search and filter"
+        onClick={toggleFilters}
+      >
+        <AppIcon name="search" size={19} />
+      </button>
+
+      <div className={`map-search${filtersOpen ? " is-open" : ""}`}>
+        <div className="map-search-field">
+          <AppIcon name="search" size={17} />
           <input
+            ref={searchRef}
             type="search"
-            className="surface-search"
-            placeholder="Search a product, market or county…"
+            aria-label="Search a product, market or county"
+            placeholder="Search a product or market"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
-          {productsInCells.length > 1 && (
-            <select
-              className="surface-select"
-              value={productFilter}
-              onChange={(event) => setProductFilter(event.target.value)}
-            >
-              <option value="">All products</option>
-              {productsInCells.map((productItem) => (
-                <option key={productItem} value={productItem}>
-                  {productItem}
-                </option>
-              ))}
-            </select>
-          )}
-          <div className="filter-chips surface-signal-chips" role="group" aria-label="Filter by signal">
-            <button
-              type="button"
-              className={`filter-chip${signalFilter === "" ? " is-active" : ""}`}
-              onClick={() => setSignalFilter("")}
-            >
-              All
-            </button>
-            {ENTRY_SIGNALS.map((signal) => (
-              <button
-                key={signal}
-                type="button"
-                className={`filter-chip is-${signal}${signalFilter === signal ? " is-active" : ""}`}
-                aria-pressed={signalFilter === signal}
-                onClick={() => setSignalFilter(signalFilter === signal ? "" : signal)}
+          <button
+            type="button"
+            className={`map-search-more${filtersActive ? " has-filters" : ""}`}
+            aria-expanded={filtersOpen}
+            aria-label="Filters"
+            title="Filters"
+            onClick={toggleFilters}
+          >
+            <AppIcon name="sliders" size={18} />
+          </button>
+        </div>
+
+        {filtersOpen && (
+          <div className="map-filters">
+            {productsInCells.length > 1 && (
+              <select
+                aria-label="Product"
+                value={productFilter}
+                onChange={(event) => setProductFilter(event.target.value)}
               >
-                {SIGNAL_LABELS[signal]}
+                <option value="">All products</option>
+                {productsInCells.map((productItem) => (
+                  <option key={productItem} value={productItem}>
+                    {productItem}
+                  </option>
+                ))}
+              </select>
+            )}
+            <div className="filter-chips surface-signal-chips" role="group" aria-label="Filter by signal">
+              <button
+                type="button"
+                className={`filter-chip${signalFilter === "" ? " is-active" : ""}`}
+                onClick={() => setSignalFilter("")}
+              >
+                All
               </button>
-            ))}
-          </div>
-          <span className="surface-count">{filteredCells.length} shown</span>
-        </div>
-      )}
-
-      <div className="opportunity-layout">
-        <div className="opportunity-map-panel">
-          {!loading ? (
-            <Suspense
-              fallback={
-                <div className="opportunity-map-canvas">
-                  <div className="skeleton-block opportunity-map-skeleton" />
-                </div>
-              }
-            >
-              <OpportunityMap
-                cells={filteredCells}
-                counties={counties}
-                markets={markets}
-                selectedLocation={selectedLocation}
-                onSelect={selectLocation}
-              />
-            </Suspense>
-          ) : (
-            <div className="opportunity-map-canvas">
-              <div className="skeleton-block opportunity-map-skeleton" />
+              {ENTRY_SIGNALS.map((signal) => (
+                <button
+                  key={signal}
+                  type="button"
+                  className={`filter-chip is-${signal}${signalFilter === signal ? " is-active" : ""}`}
+                  aria-pressed={signalFilter === signal}
+                  onClick={() => setSignalFilter(signalFilter === signal ? "" : signal)}
+                >
+                  {SIGNAL_LABELS[signal]}
+                </button>
+              ))}
             </div>
-          )}
-
-          {cells.length === 0 && !loading && (
-            <div className="empty-state is-map-overlay">
-              <h3>Not enough market data yet.</h3>
-              <p>
-                Add records and places with a score appear here. So far: {recordCounts.supply} for sale,{" "}
-                {recordCounts.demand} wanted, {recordCounts.price} prices.
-              </p>
-            </div>
-          )}
-        </div>
-
-        <aside className="opportunity-detail" aria-label="Opportunity details">
-          {selectedLocation === null ? (
-            <div className="opportunity-detail-inner">
-              <div className="section-heading">
-                <h3>Top opportunities</h3>
-                <p className="muted">Select a location on the map to inspect it.</p>
-              </div>
-
+            <div className="map-filters-foot">
+              <span className="surface-count">
+                {filteredCells.length} of {cells.length} shown
+              </span>
+              {filtersActive && (
+                <button type="button" className="text-button" onClick={clearFilters}>
+                  Clear
+                </button>
+              )}
               {cells.length > 0 && (
-                <p className="coverage-summary">
-                  <span className="coverage-chip">{coverage.scored} scored</span>
-                  <span className="coverage-chip is-good">{coverage.unblocked} ready to act</span>
-                </p>
+                <button
+                  type="button"
+                  className="text-button"
+                  onClick={() => void downloadSurfaceCsv(cells, matches)}
+                >
+                  <AppIcon name="download" size={15} />
+                  Download spreadsheet
+                </button>
               )}
+            </div>
+          </div>
+        )}
+      </div>
 
-              {loading && (
-                <div className="detail-skeleton">
-                  <div className="skeleton-block skeleton-line" />
-                  <div className="skeleton-block skeleton-line" />
-                  <div className="skeleton-block skeleton-line" />
-                </div>
-              )}
+      <aside className={`map-dash${dashOpen ? " is-open" : ""}`} aria-label="Opportunities">
+        <button
+          type="button"
+          className="map-dash-head"
+          aria-expanded={dashOpen}
+          aria-label={headLabel}
+          onClick={() => {
+            setDashOpen(!dashOpen);
+            setOpenedByPick(false);
+          }}
+        >
+          <span className="map-stat">
+            <strong>{loading ? "–" : coverage.scored}</strong>
+            <span>with a score</span>
+          </span>
+          <span className="map-stat">
+            <strong>{loading ? "–" : coverage.unblocked}</strong>
+            <span>ready to act</span>
+          </span>
+          <span className="map-stat">
+            <strong>{online ?? "–"}</strong>
+            <span>online</span>
+          </span>
+          <span className="map-dash-chevron" aria-hidden="true" />
+        </button>
 
-              {!loading && topCells.length === 0 && (
-                <div className="empty-state">
-                  <h3>Nothing to list yet.</h3>
-                  <p>
-                    The best opportunities appear here once a product in one place has at least three
-                    records. {referenceReady ? "" : "Market lists are still loading."}
-                  </p>
-                </div>
-              )}
-
-              {!loading && topCells.length > 0 && (
-                <ol className="opportunity-list">
-                  {topCells.map((cell) => (
-                    <li key={cell.key} className="record-row is-clickable">
+        {dashOpen && (
+          <div className="map-dash-body">
+            {selectedLocation === null ? (
+              <>
+                <div className="map-dash-title">
+                  <h3>{byNearest ? "Nearest to you" : "Top opportunities"}</h3>
+                  {me !== null && listCells.length > 1 && (
+                    <div className="map-order" role="group" aria-label="Order of the list">
                       <button
                         type="button"
-                        className="opportunity-row-button"
-                        onClick={() => selectLocation(cell.locationName)}
+                        className="sort-button"
+                        aria-pressed={!byNearest}
+                        onClick={() => setOrder("best")}
                       >
-                        <span className="record-title">
-                          <ProductIcon name={cell.productName} size={22} />
-                          {cell.productName} · {cell.locationName}
-                        </span>
-                        <span className={`score-chip is-${cell.entrySignal}`}>
-                          <span>Opportunity</span>
-                          <strong>{cell.opportunity === null ? "—" : Math.round(cell.opportunity)}</strong>
-                        </span>
-                        <span className="score-chip">
-                          <span>Confidence</span>
-                          <strong>{Math.round(cell.confidence)}</strong>
-                        </span>
+                        Best
                       </button>
-                    </li>
-                  ))}
-                </ol>
-              )}
-            </div>
-          ) : (
-            <div className="opportunity-detail-inner">
-              <div className="section-heading">
-                <div className="detail-heading-row">
+                      <button
+                        type="button"
+                        className="sort-button"
+                        aria-pressed={byNearest}
+                        onClick={() => setOrder("nearest")}
+                      >
+                        Nearest
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {loading && (
+                  <div className="detail-skeleton">
+                    <div className="skeleton-block skeleton-line" />
+                    <div className="skeleton-block skeleton-line" />
+                    <div className="skeleton-block skeleton-line" />
+                  </div>
+                )}
+
+                {!loading && cells.length === 0 && (
+                  <div className="map-empty">
+                    <strong>No scores yet.</strong>
+                    <p>
+                      Add what you sell, want or see at the market and the best places appear here. So far:{" "}
+                      {recordCounts.supply} for sale, {recordCounts.demand} wanted, {recordCounts.price} prices.
+                      {referenceReady ? "" : " Market lists are still loading."}
+                    </p>
+                    <a className="btn btn-primary btn-sm" href="#/app/enter">
+                      <AppIcon name="plus" size={15} />
+                      Add a record
+                    </a>
+                  </div>
+                )}
+
+                {!loading && cells.length > 0 && listCells.length === 0 && (
+                  <div className="map-empty">
+                    <strong>Nothing matches.</strong>
+                    <p>No product or place fits this search.</p>
+                    <button type="button" className="text-button" onClick={clearFilters}>
+                      Clear the search
+                    </button>
+                  </div>
+                )}
+
+                {!loading && listCells.length > 0 && (
+                  <ol className="map-list">
+                    {shownCells.map((cell) => {
+                      const distance = distanceTo(cell);
+
+                      return (
+                        <li key={cell.key}>
+                          <button type="button" className="map-row" onClick={() => selectLocation(cell.locationName)}>
+                            <ProductIcon name={cell.productName} size={24} />
+                            <span className="map-row-text">
+                              <strong>{cell.productName}</strong>
+                              <span>
+                                {cell.locationName}
+                                {distance !== null && <> · {distance}</>}
+                              </span>
+                            </span>
+                            <span
+                              className={`map-row-score is-${cell.entrySignal}`}
+                              title={`${SIGNAL_LABELS[cell.entrySignal]}. Opportunity score out of 100.`}
+                            >
+                              {cell.opportunity === null ? "—" : Math.round(cell.opportunity)}
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                )}
+
+                {!loading && cells.length > 0 && (
+                  <div className="map-dash-foot">
+                    {listCells.length > LIST_FIRST && (
+                      <button type="button" className="text-button" aria-expanded={showAll} onClick={() => setShowAll(!showAll)}>
+                        {showAll ? "Show fewer" : `Show all ${listCells.length}`}
+                      </button>
+                    )}
+                    <a className="map-dash-link" href="#/app/matches" title="Good places are saved to My deals">
+                      My deals
+                      <AppIcon name="arrow" size={14} />
+                    </a>
+                  </div>
+                )}
+              </>
+            ) : (
+              <>
+                <div className="map-dash-title">
                   <h3>{selectedLocation}</h3>
-                  <button
-                    type="button"
-                    className="sort-button"
-                    onClick={() => setSelectedLocation(null)}
-                  >
+                  <button type="button" className="sort-button" onClick={() => selectLocation(null)}>
                     Close
                   </button>
                 </div>
-                {selectedCells.length === 0 && (
-                  <p className="section-subnote">
-                    Reference market — needs three real records per cell to score.
-                  </p>
+
+                {selectedPoint !== null &&
+                  (me !== null ? (
+                    <p className="map-distance">
+                      <AppIcon name="locate" size={16} />
+                      About {formatKm(kmBetween(me, selectedPoint))} from you, in a straight line.
+                    </p>
+                  ) : (
+                    <button type="button" className="text-button map-distance" onClick={turnOnMyLocation}>
+                      <AppIcon name="locate" size={16} />
+                      {myLocation.finding ? "Finding where you are…" : "See how far this is from you"}
+                    </button>
+                  ))}
+
+                {selectedCells.map((cell) => (
+                  <CellDetail key={cell.key} cell={cell} cells={cells} />
+                ))}
+
+                {selectedCells.length === 0 && !loading && (
+                  <div className="map-empty">
+                    <strong>Nothing has a score here yet.</strong>
+                    <p>Add records for this market to get a score.</p>
+                  </div>
                 )}
-              </div>
-
-              {selectedCells.map((cell) => (
-                <CellDetail key={cell.key} cell={cell} cells={cells} />
-              ))}
-
-              {selectedCells.length === 0 && !loading && (
-                <div className="empty-state">
-                  <h3>Nothing has a score here yet.</h3>
-                  <p>Add records for this market to get a score.</p>
-                </div>
-              )}
-            </div>
-          )}
-        </aside>
-      </div>
+              </>
+            )}
+          </div>
+        )}
+      </aside>
     </div>
   );
 }

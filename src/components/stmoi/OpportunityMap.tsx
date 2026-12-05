@@ -4,10 +4,13 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
 import { cellBounds, cellWidthKm, dotsFor, groupForZoom } from "../../lib/cells";
+import { FAR_KM, formatKm, kmBetween, nearest } from "../../lib/distance";
 import { BASEMAP, MAP_COLORS, MAP_VIEW } from "../../lib/mapTheme";
+import { turnOffMyLocation, turnOnMyLocation, useMyLocation } from "../../lib/myLocation";
 import { usePeopleCells } from "../../lib/presence";
 import { productIconSvg } from "../../lib/productIcons";
 import { useWhereabouts } from "../../lib/whereabouts";
+import { AppIcon } from "../AppIcon";
 import { PeopleOnMapControl } from "./PeopleOnMapControl";
 
 import type { OpportunityCell } from "../../engine/types";
@@ -20,7 +23,14 @@ interface OpportunityMapProps {
   markets: Market[];
   selectedLocation: string | null;
   onSelect: (location: string | null) => void;
+  /**
+   * "card" sits inside a page. "full" fills its container, carries its own
+   * tool buttons and can show the person where they are.
+   */
+  variant?: "card" | "full";
 }
+
+type Padding = Pick<L.FitBoundsOptions, "paddingTopLeft" | "paddingBottomRight">;
 
 interface LocationBucket {
   locationName: string;
@@ -122,14 +132,25 @@ export function OpportunityMap({
   markets,
   selectedLocation,
   onSelect,
+  variant = "card",
 }: OpportunityMapProps) {
+  const full = variant === "full";
   const rootRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerRef = useRef<L.LayerGroup | null>(null);
   const peopleRef = useRef<L.LayerGroup | null>(null);
+  const youRef = useRef<L.LayerGroup | null>(null);
   const people = usePeopleCells();
   const whereabouts = useWhereabouts();
+  const myLocation = useMyLocation();
+  // Only the full map shows the person: it is the one with the button.
+  const me = full ? myLocation.position : null;
+  const hasFix = me !== null;
+  const meRef = useRef(me);
+  // The map is built once, so its handlers reach the latest callback through a ref.
+  const onSelectRef = useRef(onSelect);
   const [zoom, setZoom] = useState<number>(MAP_VIEW.zoom);
+  const [open, setOpen] = useState<"people" | "key" | null>(null);
 
   const locations = useMemo<LocationBucket[]>(() => {
     const countyCoords = countyLookup(counties);
@@ -191,31 +212,52 @@ export function OpportunityMap({
     const map = L.map(rootRef.current, {
       zoomControl: false,
       attributionControl: true,
-      scrollWheelZoom: false,
+      // A map inside a page must not swallow the page's scroll; a map that
+      // is the page has nothing else to scroll.
+      scrollWheelZoom: full,
       minZoom: MAP_VIEW.minZoom,
       maxZoom: MAP_VIEW.maxZoom,
     }).setView(MAP_VIEW.center, MAP_VIEW.zoom);
 
     L.tileLayer(BASEMAP.url, BASEMAP.options).addTo(map);
-    L.control.zoom({ position: "topright" }).addTo(map);
+
+    if (!full) {
+      L.control.zoom({ position: "topright" }).addTo(map);
+    }
+
     L.control.scale({ position: "bottomright", imperial: false, maxWidth: 110 }).addTo(map);
 
-    // Drawing order, bottom to top: basemap, market dots, people, pins.
-    // People sit under the pins so the thing to act on stays on top.
+    // Drawing order, bottom to top: basemap, market dots, the line from the
+    // person to a place, people, pins, the person. People sit under the pins
+    // so the thing to act on stays on top; the person sits above everything
+    // so a pin can never hide where they are.
+    map.createPane("route").style.zIndex = "440";
     map.createPane("people").style.zIndex = "450";
+    map.createPane("you").style.zIndex = "640";
 
-    map.on("click", () => onSelect(null));
+    map.on("click", () => {
+      setOpen(null);
+      onSelectRef.current(null);
+    });
     map.on("zoomend", () => setZoom(map.getZoom()));
+
+    // The full map changes size with the window and its panels.
+    const observer = new ResizeObserver(() => map.invalidateSize());
+
+    observer.observe(rootRef.current);
 
     mapRef.current = map;
     layerRef.current = L.layerGroup().addTo(map);
     peopleRef.current = L.layerGroup().addTo(map);
+    youRef.current = L.layerGroup().addTo(map);
 
     return () => {
+      observer.disconnect();
       map.remove();
       mapRef.current = null;
       layerRef.current = null;
       peopleRef.current = null;
+      youRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -310,10 +352,10 @@ export function OpportunityMap({
       });
 
       marker.on("click", () => {
-        onSelect(bucket.locationName);
+        onSelectRef.current(bucket.locationName);
       });
     }
-  }, [locations, referenceMarkets, selectedLocation, onSelect]);
+  }, [locations, referenceMarkets, selectedLocation]);
 
   // People online. Each published square gets a faint outline (the honest
   // unit: "somewhere in here") and one dot per person, placed by a fixed
@@ -398,6 +440,103 @@ export function OpportunityMap({
     );
   };
 
+  // The person, drawn only on this device: a dot, how sure the fix is, and
+  // a dashed line with the distance to the place they picked.
+  useEffect(() => {
+    const layer = youRef.current;
+
+    if (layer === null) {
+      return;
+    }
+
+    layer.clearLayers();
+
+    if (me === null) {
+      return;
+    }
+
+    const here: [number, number] = [me.latitude, me.longitude];
+
+    // Worth drawing only when it is big enough to see and small enough to mean something.
+    if (me.accuracy > 150 && me.accuracy < 50_000) {
+      L.circle(here, {
+        pane: "route",
+        radius: me.accuracy,
+        weight: 1,
+        color: MAP_COLORS.you.ring,
+        fill: true,
+        fillColor: MAP_COLORS.you.dot,
+        fillOpacity: 0.06,
+        interactive: false,
+      }).addTo(layer);
+    }
+
+    const bucket = selectedLocation === null ? undefined : locations.find((item) => item.locationName === selectedLocation);
+
+    if (bucket) {
+      const there: [number, number] = [bucket.latitude, bucket.longitude];
+
+      L.polyline([here, there], {
+        pane: "route",
+        color: MAP_COLORS.you.dot,
+        weight: 2,
+        dashArray: "2 7",
+        lineCap: "round",
+        interactive: false,
+      }).addTo(layer);
+
+      L.marker([(here[0] + there[0]) / 2, (here[1] + there[1]) / 2], {
+        pane: "you",
+        interactive: false,
+        keyboard: false,
+        icon: L.divIcon({
+          className: "om-distance-wrap",
+          html: `<span class="om-distance">${esc(formatKm(kmBetween(me, bucket)))}</span>`,
+          iconSize: [0, 0],
+        }),
+      }).addTo(layer);
+    }
+
+    L.marker(here, {
+      pane: "you",
+      keyboard: false,
+      title: "You are here. Only you can see this.",
+      icon: L.divIcon({
+        className: "om-you-wrap",
+        html: '<span class="om-you"><span class="om-you-pulse"></span><span class="om-you-dot"></span><span class="om-you-label">You</span></span>',
+        iconSize: [22, 22],
+        iconAnchor: [11, 11],
+      }),
+    }).addTo(layer);
+  }, [me, selectedLocation, locations]);
+
+  useEffect(() => {
+    meRef.current = me;
+  }, [me]);
+
+  useEffect(() => {
+    onSelectRef.current = onSelect;
+  }, [onSelect]);
+
+  // Room to leave around whatever the map is fitted to, so the panels that
+  // float over the full map do not cover it.
+  const paddingFor = (map: L.Map, placeOpen: boolean): Padding => {
+    if (!full) {
+      return { paddingTopLeft: [24, 24], paddingBottomRight: [24, 24] };
+    }
+
+    if (window.matchMedia("(min-width: 1024px)").matches) {
+      // Left: the search box and the list. Top: the row of tabs.
+      return { paddingTopLeft: [348, 84], paddingBottomRight: [84, 64] };
+    }
+
+    // Phone: buttons on top, and the sheet at the bottom when a place is open.
+    return {
+      paddingTopLeft: [36, 84],
+      paddingBottomRight: [72, placeOpen ? Math.round(map.getSize().y * 0.56) + 16 : 96],
+    };
+  };
+
   useEffect(() => {
     const map = mapRef.current;
 
@@ -405,48 +544,218 @@ export function OpportunityMap({
       return;
     }
 
+    const position = meRef.current;
+
+    // Measure again first: a fit worked out for an old size lands off-centre.
+    map.invalidateSize({ pan: false });
+
     if (selectedLocation !== null) {
       const bucket = locations.find((item) => item.locationName === selectedLocation);
 
-      if (bucket) {
-        map.setView([bucket.latitude, bucket.longitude], Math.max(6, map.getZoom()), { animate: true });
+      if (!bucket) {
+        return;
+      }
+
+      const there: [number, number] = [bucket.latitude, bucket.longitude];
+
+      if (position !== null && kmBetween(position, bucket) <= FAR_KM) {
+        // Both ends in view: where the person is and where the place is.
+        map.fitBounds(L.latLngBounds([[position.latitude, position.longitude], there]), {
+          ...paddingFor(map, true),
+          maxZoom: MAP_VIEW.maxZoom,
+        });
+      } else if (full) {
+        map.fitBounds(L.latLngBounds([there, there]), {
+          ...paddingFor(map, true),
+          maxZoom: Math.max(6, map.getZoom()),
+        });
+      } else {
+        map.setView(there, Math.max(6, map.getZoom()), { animate: true });
       }
 
       return;
     }
 
-    let coords: Array<[number, number]> = locations.map(
-      (bucket): [number, number] => [bucket.latitude, bucket.longitude],
+    const places: Array<{ latitude: number; longitude: number }> =
+      locations.length > 0
+        ? locations
+        : referenceMarkets.map((market) => ({
+            latitude: market.latitude as number,
+            longitude: market.longitude as number,
+          }));
+
+    if (places.length === 0) {
+      return;
+    }
+
+    // With the person on the map, open on them and the places closest to
+    // them. Someone far outside the region is left out of the view.
+    if (position !== null) {
+      const close = nearest(position, places, (place) => place, 3).filter((entry) => entry.km <= FAR_KM);
+
+      if (close.length > 0) {
+        map.fitBounds(
+          L.latLngBounds([
+            [position.latitude, position.longitude],
+            ...close.map((entry): [number, number] => [entry.item.latitude, entry.item.longitude]),
+          ]),
+          { ...paddingFor(map, false), maxZoom: MAP_VIEW.maxZoom - 1 },
+        );
+
+        return;
+      }
+    }
+
+    // No animation: this is the map settling as its data arrives, often
+    // twice in a row, and Leaflet drops a move that lands mid-animation.
+    map.fitBounds(L.latLngBounds(places.map((place): [number, number] => [place.latitude, place.longitude])), {
+      ...paddingFor(map, false),
+      // A whole number: Leaflet works the padding out at this zoom, then
+      // snaps to a whole zoom, and a half would leave the fit off-centre.
+      maxZoom: 7,
+      animate: false,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [locations, referenceMarkets, selectedLocation, hasFix]);
+
+  useEffect(() => {
+    if (open === null) {
+      return;
+    }
+
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(null);
+      }
+    };
+
+    window.addEventListener("keydown", onKey);
+
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const peopleShown = people.reduce((total, entry) => total + entry.count, 0);
+
+  // How far the person is from the nearest thing on the map, to explain why
+  // the view did not move to them.
+  const farKm = useMemo(() => {
+    if (me === null) {
+      return null;
+    }
+
+    const places =
+      locations.length > 0
+        ? locations
+        : referenceMarkets.map((market) => ({ latitude: market.latitude as number, longitude: market.longitude as number }));
+    const [closest] = nearest(me, places, (place) => place, 1);
+
+    return closest && closest.km > FAR_KM ? closest.km : null;
+  }, [me, locations, referenceMarkets]);
+
+  const locateNote =
+    myLocation.problem ??
+    (myLocation.finding
+      ? "Finding where you are…"
+      : farKm !== null
+        ? `You are about ${formatKm(farKm)} from the nearest place on this map.`
+        : null);
+
+  if (!full) {
+    return (
+      <div className="om-frame">
+        <div className="om-stage">
+          <div className="opportunity-map-canvas" ref={rootRef} />
+          <MapKey />
+        </div>
+        <PeopleOnMapControl peopleShown={peopleShown} areasShown={people.length} onShowSquare={showSquare} />
+      </div>
     );
+  }
 
-    if (coords.length === 0) {
-      coords = referenceMarkets.map(
-        (market): [number, number] => [market.latitude as number, market.longitude as number],
-      );
-    }
-
-    if (coords.length > 0) {
-      map.fitBounds(L.latLngBounds(coords), { padding: [24, 24], maxZoom: 6.5 });
-    }
-  }, [locations, referenceMarkets, selectedLocation]);
+  const peopleLabel =
+    peopleShown > 0
+      ? `People online on the map: about ${peopleShown}`
+      : people.length > 0
+        ? "People online on the map: a few"
+        : "People online on the map";
 
   return (
-    <div className="om-frame">
+    <div className="om-frame is-full">
       <div className="om-stage">
         <div className="opportunity-map-canvas" ref={rootRef} />
-        <MapKey />
+
+        <div className="om-tools" role="group" aria-label="Map tools">
+          <button
+            type="button"
+            className="om-tool"
+            aria-expanded={open === "people"}
+            aria-label={peopleLabel}
+            title="People online on the map"
+            onClick={() => setOpen(open === "people" ? null : "people")}
+          >
+            <AppIcon name="users" size={19} />
+            {people.length > 0 && <span className="om-tool-count">{peopleShown > 99 ? "99+" : peopleShown > 0 ? peopleShown : "·"}</span>}
+          </button>
+          <button
+            type="button"
+            className="om-tool"
+            aria-expanded={open === "key"}
+            aria-label="How to read the map"
+            title="How to read the map"
+            onClick={() => setOpen(open === "key" ? null : "key")}
+          >
+            <AppIcon name="info" size={19} />
+          </button>
+          <button
+            type="button"
+            className={`om-tool is-locate${myLocation.on ? " is-on" : ""}${myLocation.finding ? " is-finding" : ""}`}
+            aria-pressed={myLocation.on}
+            aria-label={myLocation.on ? "Stop showing where I am" : "Show where I am. Only you see this."}
+            title={myLocation.on ? "Stop showing where I am" : "Show where I am (only you see this)"}
+            onClick={() => (myLocation.on ? turnOffMyLocation() : turnOnMyLocation())}
+          >
+            <AppIcon name="locate" size={21} />
+          </button>
+          <div className="om-zoom" role="group" aria-label="Zoom">
+            <button type="button" className="om-tool" aria-label="Zoom in" title="Zoom in" onClick={() => mapRef.current?.zoomIn()}>
+              <AppIcon name="plus" size={17} />
+            </button>
+            <button type="button" className="om-tool is-minus" aria-label="Zoom out" title="Zoom out" onClick={() => mapRef.current?.zoomOut()}>
+              <span aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+
+        {open === "people" && (
+          <div className="om-pop" role="dialog" aria-label="People online on the map">
+            <PeopleOnMapControl peopleShown={peopleShown} areasShown={people.length} onShowSquare={showSquare} />
+          </div>
+        )}
+
+        {open === "key" && (
+          <div className="om-pop" role="dialog" aria-label="How to read the map">
+            <MapKey withYou />
+          </div>
+        )}
+
+        {open === null && locateNote !== null && (
+          <p className={`om-locate-note${myLocation.problem ? " is-problem" : ""}`} role="status">
+            {locateNote}
+          </p>
+        )}
+
+        {open === null && locateNote === null && hasFix && (
+          <p className="om-locate-note is-brief" role="status">
+            This is you. Only you can see it.
+          </p>
+        )}
       </div>
-      <PeopleOnMapControl
-        peopleShown={people.reduce((total, entry) => total + entry.count, 0)}
-        areasShown={people.length}
-        onShowSquare={showSquare}
-      />
     </div>
   );
 }
 
 // How to read a pin. Samples are drawn with the same markup as real pins.
-function MapKey() {
+function MapKey({ withYou = false }: { withYou?: boolean }) {
   const sample = (signal: EntrySignal, confidence: number, size: number) => (
     <span className={`om-pin is-${signal} is-sample`} style={{ "--pin": `${size}px` } as React.CSSProperties} aria-hidden="true">
       <svg className="om-pin-ring" viewBox="0 0 44 44">
@@ -495,6 +804,16 @@ function MapKey() {
           <strong>Dot</strong> someone online, placed roughly
         </span>
       </div>
+      {withYou && (
+        <div className="om-key-item">
+          <span className="om-you is-sample" aria-hidden="true">
+            <span className="om-you-dot" />
+          </span>
+          <span>
+            <strong>You</strong> where you are, shown only to you
+          </span>
+        </div>
+      )}
     </aside>
   );
 }

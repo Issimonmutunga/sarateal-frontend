@@ -484,4 +484,31 @@
   .offline-notice {
     animation: fade-in 0.4s ease both;
   }
+
+  /* The map: a slow ring around "you", and a turning sight while it looks. */
+  .om-you:not(.is-sample) .om-you-pulse {
+    animation: om-pulse 2.6s ease-out infinite;
+  }
+
+  .om-tool.is-locate.is-finding svg {
+    animation: om-seek 1.6s linear infinite;
+  }
+}
+
+@keyframes om-pulse {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.45);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+@keyframes om-seek {
+  to {
+    transform: rotate(360deg);
+  }
 }

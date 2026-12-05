@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { db, setOnboardingDone, type UserRole } from "../../lib/db";
-import { openHelp, ROLE_COPY, ROLE_ORDER, type Tab } from "../../lib/journey";
+import { DEFAULT_TAB, openHelp, ROLE_COPY, ROLE_ORDER, type Tab } from "../../lib/journey";
 import type { County, Market, Product } from "../../types/api";
 import { AppIcon } from "../AppIcon";
 
@@ -116,7 +116,7 @@ export function OnboardingPanel({
           <strong>{steps[stepIndex].label}</strong>
         </p>
         {step !== "done" && (
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => void finish("overview")}>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => void finish(DEFAULT_TAB)}>
             Skip for now
           </button>
         )}

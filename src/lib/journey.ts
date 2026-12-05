@@ -198,6 +198,9 @@ export function sectionHref(id: SectionId): string {
   return `#/app/${sectionById(id).tabs[0].id}`;
 }
 
+/** Where the app opens when the address names no screen: the main map. */
+export const DEFAULT_TAB: Tab = "opportunity";
+
 export function tabFromHash(hash: string): Tab | null {
   const match = /^#\/app\/([a-z]+)/.exec(hash);
 
